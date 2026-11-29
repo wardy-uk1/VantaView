@@ -153,6 +153,8 @@ adb logcat -d -s PictureSize >> $OUT/picture-debug.txt
 # Back to 100% for the rest of the run.
 for i in 1 2 3 4; do press "$ZOOM_XY"; done
 rotate 0; key BACK; key BACK; sleep 2
+# Make sure the player has closed (it can take a couple more Backs after turning upright).
+for i in 1 2 3; do dump; grep -q 'text="Size:\|now playing' $OUT/ui.xml || break; key BACK; sleep 2; done
 # Movies: tiles, a tile's page, a film's details.
 menu "Movies"; shot movies
 # Press and hold a poster: the Watchlist / Watched pop-up.
