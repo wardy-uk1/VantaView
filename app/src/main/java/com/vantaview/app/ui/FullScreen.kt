@@ -22,7 +22,10 @@ object FullScreen {
                 }
             }
         }
-        WindowCompat.setDecorFitsSystemWindows(window, !on)
+        // Always false (set in MainActivity): the pages keep clear of the bars and cutout themselves (AppShell).
+        WindowCompat.setDecorFitsSystemWindows(window, false)
+        // Hand the pages the screen's edges as they are now (not as they were while the player was sideways).
+        androidx.core.view.ViewCompat.requestApplyInsets(window.decorView)
     }
 
     /** Players using full screen now; it's only undone when the last one goes. */

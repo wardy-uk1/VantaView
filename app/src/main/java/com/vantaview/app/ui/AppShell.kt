@@ -102,7 +102,9 @@ fun AppShell(
 ) {
     // Kids profiles can't open Sources.
     val sections = Section.entries.filter { !(profile?.isKids == true && (it == Section.SOURCES || it == Section.SETTINGS)) }
-    BoxWithConstraints(Modifier.fillMaxSize().background(Vanta.Bg).then(if (edgeToEdge) Modifier else Modifier.safeDrawingPadding())) {
+    // The menu sits outside the space kept clear of the bars and cutout, so when it's closed it's fully off the
+    // screen; only the pages are kept clear of them.
+    BoxWithConstraints(Modifier.fillMaxSize().background(Vanta.Bg)) {
         // Not behind the players: an animated background (Wave, Cross) would otherwise be redrawn up to 120 times a
         // second underneath the video, taking processor and graphics time from it on phones.
         if (!edgeToEdge) LookBackground(Vanta.Look)
@@ -170,7 +172,7 @@ fun AppShell(
                 }
             },
         ) {
-            Row(Modifier.fillMaxSize()) {
+            Row(Modifier.fillMaxSize().then(if (edgeToEdge) Modifier else Modifier.safeDrawingPadding())) {
                 if (wide && current != null && !topMenu && !dashboard) {
                     AnimatedVisibility(visible = railShown, enter = expandHorizontally(), exit = shrinkHorizontally()) {
                         Column(

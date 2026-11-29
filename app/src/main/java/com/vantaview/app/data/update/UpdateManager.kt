@@ -65,8 +65,9 @@ class UpdateManager @Inject constructor(
     private val _notice = MutableStateFlow<UpdateInfo?>(null)
     val notice: StateFlow<UpdateInfo?> = _notice
 
+    /** Off unless switched on in Settings › Updates: a normal version only ever offers normal releases. */
     var testBuilds: Boolean
-        get() = sp.getBoolean("test_builds", BuildConfig.VERSION_NAME.contains("-test"))
+        get() = sp.getBoolean("test_builds", false)
         set(v) { sp.edit().putBoolean("test_builds", v).apply() }
 
     val lastCheck: Long get() = sp.getLong("last_check", 0)
