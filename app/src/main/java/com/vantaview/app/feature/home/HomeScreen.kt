@@ -175,7 +175,7 @@ fun HomeScreen(
 
             // The banner: popular films and series from your add-ons, with their artwork and logo.
             if (featured.isNotEmpty()) com.vantaview.app.feature.vod.HeroBanner(
-                "Featured", featured, null, if (wide) 300.dp else 240.dp,
+                "Featured", featured, null, if (wide) 300.dp else 250.dp,
             ) { m -> onOpenTitle(m.type, m.id, m.name, m.poster, null) }
 
             // The big tiles: Catch-up joins them when a playlist has channels that keep past programmes.

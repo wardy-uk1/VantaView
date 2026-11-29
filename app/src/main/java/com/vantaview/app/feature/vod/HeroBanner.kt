@@ -61,6 +61,8 @@ fun HeroBanner(label: String, items: List<MetaPreview>, focused: MetaPreview?, h
         while (focused == null && items.size > 1) { delay(8_000); index = (index + 1) % items.size }
     }
     val shown = focused ?: items.getOrNull(index % items.size.coerceAtLeast(1)) ?: return
+    // Room for the big logo and a line about the title.
+    val big = height >= 280.dp
     Box(Modifier.fillMaxWidth().height(height).clip(RoundedCornerShape(20.dp)).background(Vanta.SurfaceHigh)) {
         // Low-memory mode swaps pictures straight away (a fade holds two big pictures at once).
         Crossfade(shown, animationSpec = androidx.compose.animation.core.tween(if (com.vantaview.app.data.LowMemory.active) 0 else 400), label = "hero") { m ->
@@ -77,11 +79,12 @@ fun HeroBanner(label: String, items: List<MetaPreview>, focused: MetaPreview?, h
                     var noLogo by remember(m.id) { mutableStateOf(logoOf(m) == null) }
                     if (!noLogo) AsyncImage(
                         model = logoOf(m), contentDescription = m.name, contentScale = ContentScale.Fit, alignment = Alignment.CenterStart,
-                        onError = { noLogo = true }, modifier = Modifier.fillMaxWidth(0.6f).height(if (height > 220.dp) 72.dp else 54.dp),
+                        onError = { noLogo = true }, modifier = Modifier.fillMaxWidth(0.6f).height(if (big) 72.dp else 48.dp),
                     ) else Text(m.name, color = Color.White, fontSize = 26.sp, fontWeight = FontWeight.Black, maxLines = 2, overflow = TextOverflow.Ellipsis)
                     val facts = listOfNotNull(m.year, m.rating?.let { "★ $it" }, m.genres.take(3).joinToString(", ").ifBlank { null }).joinToString("  ·  ")
                     if (facts.isNotEmpty()) Text(facts, color = Color(0xDDFFFFFF), fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    if (height > 200.dp) m.description?.let { Text(it, color = Color(0xCCFFFFFF), fontSize = 13.sp, maxLines = 2, overflow = TextOverflow.Ellipsis) }
+                    // Only on tall banners: on short ones it squeezed the More info button flat.
+                    if (big) m.description?.let { Text(it, color = Color(0xCCFFFFFF), fontSize = 13.sp, maxLines = 2, overflow = TextOverflow.Ellipsis) }
                     if (focused == null) GradientButton("ⓘ  More info", onClick = { onOpen(m) })
                 }
                 if (focused == null && items.size > 1) Row(Modifier.align(Alignment.BottomEnd).padding(16.dp), horizontalArrangement = Arrangement.spacedBy(5.dp)) {

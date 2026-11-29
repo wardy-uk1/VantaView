@@ -95,7 +95,7 @@ scroll; scroll; shot setup-tv-end; tap_text "Continue"; sleep 35; shot setup-con
 scroll; tap_text "Continue"; sleep 3; shot setup-films
 tap_text "Add Cinemeta"; sleep 8; shot setup-films-added; scroll; tap_text "Continue"; sleep 4; shot home
 # Home asks once for a rough location (for the weather): say no, so it doesn't cover the pages.
-tap_text "Don't allow"; sleep 1
+sleep 3; tap_text "Don't allow"; sleep 1; shot home-after-location
 scroll; shot home-scrolled
 # Add Cinemeta so Movies and TV Series have rows.
 menu "Sources"; shot sources; tap_text "Add-ons"; sleep 2; shot sources-addons; tap_text "Add Cinemeta"; sleep 8; shot sources-cinemeta
@@ -164,7 +164,7 @@ menu "Movies"; shot movies
 # Press and hold a poster: the Watchlist / Watched pop-up.
 scroll; scroll; tap_re '★' hold 250; sleep 2; shot poster-actions; key BACK; sleep 1
 # A film's details, scrolled to the end (More like this goes last).
-tap_re '★' tap 250; sleep 8; shot details; scroll; shot details-scrolled; scroll; scroll; shot details-end; key BACK; key BACK
+menu "Movies"; tap_text "More info"; sleep 8; shot details; scroll; shot details-scrolled; scroll; scroll; shot details-end; key BACK; key BACK
 # Settings: the list, then every section.
 menu "Settings"; shot settings
 for sec in "Collections" "Playback" "Appearance" "Subtitles and audio" "Sources and storage" "Weather" "Backup and restore" "Parental control" "Updates" "Help and about"; do
@@ -178,9 +178,9 @@ menu "Settings"; tap_text "Appearance"; sleep 1; tap_text "VantaView"; sleep 2
 rotate 1
 for page in "Home" "Live TV" "TV Guide" "Movies" "Settings"; do menu "$page"; shot "landscape-$page"; done
 # A film's page sideways: the artwork across the page and the streams panel on the right.
-menu "Movies"; scroll; tap_re '★' tap 250; sleep 15; shot landscape-details; key BACK; sleep 1
+menu "Movies"; tap_text "More info"; sleep 15; shot landscape-details; key BACK; sleep 1
 # A series' page sideways: the episodes in the panel.
-menu "TV Series"; scroll; tap_re '★' tap 250; sleep 10; shot landscape-series; key BACK
+menu "TV Series"; tap_text "More info"; sleep 12; shot landscape-series; key BACK
 rotate 0
 # Language: switch this profile to German and look round, so untranslated text stands out.
 menu "Settings"; tap_text "Appearance"; sleep 1; for i in 1 2 3 4 5 6; do scroll; done; shot appearance-language; tap_text "Deutsch"; sleep 3; shot appearance-de
