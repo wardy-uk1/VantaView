@@ -61,10 +61,6 @@ enum class SettingsSection(val title: String, val summary: String, val keywords:
         "Stremio", "Sign in to Stremio to keep add-ons, Library, Continue watching and watched films in step",
         "stremio account sign in login qr sync addons add-ons library watchlist continue watching watched nuvio",
     ),
-    COLLECTIONS(
-        "Collections", "Rows of your own on Home, Movies and TV Series, mixing catalogues from several add-ons",
-        "collections collection rows row custom mix catalogues catalogs addons add-ons home movies series lists",
-    ),
     BACKUP("Backup and restore", "Back up to a file or your phone, restore, and automatic backups", "backup restore export import password qr phone automatic folder"),
     PARENTAL(
         "Parental control", "Hide adult categories, lock Sources, your profile PIN and clearing watch history",

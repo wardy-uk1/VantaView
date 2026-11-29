@@ -94,8 +94,6 @@ fun HomeScreen(
     val onNow by vm.onNow.collectAsStateWithLifecycle()
     val preview by vm.preview.collectAsStateWithLifecycle()
     val newSeason by vm.newSeason.collectAsStateWithLifecycle()
-    val featured by vm.featured.collectAsStateWithLifecycle()
-    val titleRows by vm.titleRows.collectAsStateWithLifecycle()
     // Settings › Playback › Start on last channel (once, when the app starts).
     val openChannel by vm.openChannel.collectAsStateWithLifecycle()
     LaunchedEffect(openChannel) { openChannel?.let { vm.openedChannel(); onPlayChannel(it) } }
@@ -173,11 +171,6 @@ fun HomeScreen(
                 },
             )
 
-            // The banner: popular films and series from your add-ons, with their artwork and logo.
-            if (featured.isNotEmpty()) com.vantaview.app.feature.vod.HeroBanner(
-                "Featured", featured, null, if (wide) 300.dp else 240.dp,
-            ) { m -> onOpenTitle(m.type, m.id, m.name, m.poster, null) }
-
             // The big tiles: Catch-up joins them when a playlist has channels that keep past programmes.
             val byRoute = tiles.toMap()
             val order = listOf("live", "guide", "movies", "series") +
@@ -242,16 +235,6 @@ fun HomeScreen(
                             onClick = { onOpenTitle(t.type, t.id, t.name, t.poster, null) },
                             badge = if (t.id in withNew) "New episode" else null,
                         )
-                    }
-                }
-            }
-
-            // Your collections, then a few rows from your add-ons.
-            titleRows.forEach { row ->
-                com.vantaview.app.ui.SectionTitle(row.title, onClick = { onSection(if (row.type == "series") "series" else "movies") })
-                LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    items(row.items, key = { row.key + it.id }) { m ->
-                        com.vantaview.app.feature.vod.PosterCard(m, onClick = { onOpenTitle(m.type, m.id, m.name, m.poster, null) })
                     }
                 }
             }

@@ -17,7 +17,6 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.flow.collectLatest
 import javax.inject.Inject
 
 sealed interface RowState {
@@ -46,8 +45,8 @@ enum class CatalogSort(val label: String) {
 }
 
 /** Genre, decade and source filters for Movies and TV Series (null = any). */
-data class CatalogFilter(val genre: String? = null, val decade: Int? = null, val source: String? = null, val row: String? = null) {
-    val any get() = genre != null || decade != null || source != null || row != null
+data class CatalogFilter(val genre: String? = null, val decade: Int? = null, val source: String? = null) {
+    val any get() = genre != null || decade != null || source != null
 
     fun keep(m: MetaPreview): Boolean {
         if (genre != null && m.genres.none { it.equals(genre, true) }) return false
@@ -58,7 +57,7 @@ data class CatalogFilter(val genre: String? = null, val decade: Int? = null, val
         return true
     }
 
-    fun keepRow(r: CatalogRef) = (source == null || r.addon.manifest.name == source) && (row == null || r.key == row)
+    fun keepRow(r: CatalogRef) = source == null || r.addon.manifest.name == source
 
     companion object {
         /** Decades offered (0 = before 1950). */
@@ -79,8 +78,6 @@ data class CatalogUi(
     val tiles: List<com.vantaview.app.data.browse.BrowseTile> = emptyList(),
     /** Trakt recommendations and the user's own Trakt lists (when this profile is linked). */
     val traktRows: List<com.vantaview.app.data.trakt.TraktRow> = emptyList(),
-    /** Your collections with titles of this type (Settings › Collections). */
-    val collectionRows: List<Pair<com.vantaview.app.data.collections.Collection, List<MetaPreview>>> = emptyList(),
 )
 
 @OptIn(FlowPreview::class)
@@ -90,7 +87,6 @@ class CatalogViewModel @Inject constructor(
     private val profiles: com.vantaview.app.data.profile.ProfileRepository,
     private val browse: com.vantaview.app.data.browse.BrowseRepository,
     private val trakt: com.vantaview.app.data.trakt.TraktSync,
-    private val collections: com.vantaview.app.data.collections.Collections,
     @dagger.hilt.android.qualifiers.ApplicationContext context: android.content.Context,
     savedState: SavedStateHandle,
 ) : ViewModel() {
@@ -145,14 +141,6 @@ class CatalogViewModel @Inject constructor(
                 val rows = if (p?.isKids == true || type == com.vantaview.app.data.addon.AddonRepository.TV) emptyList()
                     else runCatching { trakt.rows(type) }.getOrDefault(emptyList())
                 _ui.update { it.copy(traktRows = rows) }
-            }
-        }
-        // Your collections, with this page's type of titles.
-        viewModelScope.launch {
-            kotlinx.coroutines.flow.combine(collections.all, profiles.observeCurrent(), repo.observe()) { c, p, _ -> c to p }.collectLatest { (all, p) ->
-                val rows = if (p?.isKids == true || type == com.vantaview.app.data.addon.AddonRepository.TV) emptyList()
-                    else all.mapNotNull { c -> runCatching { collections.titles(c, type) }.getOrNull()?.takeIf { it.isNotEmpty() }?.let { c to it } }
-                _ui.update { it.copy(collectionRows = rows) }
             }
         }
         viewModelScope.launch {

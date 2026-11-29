@@ -161,7 +161,7 @@ scroll; scroll; tap_re '★' hold 250; sleep 2; shot poster-actions; key BACK; s
 tap_re '★' tap 250; sleep 8; shot details; scroll; shot details-scrolled; scroll; scroll; shot details-end; key BACK; key BACK
 # Settings: the list, then every section.
 menu "Settings"; shot settings
-for sec in "Collections" "Playback" "Appearance" "Subtitles and audio" "Sources and storage" "Weather" "Backup and restore" "Parental control" "Updates" "Help and about"; do
+for sec in "Playback" "Appearance" "Subtitles and audio" "Sources and storage" "Weather" "Backup and restore" "Parental control" "Updates" "Help and about"; do
   menu "Settings"; tap_text "$sec"; sleep 2; shot "settings-$sec"; scroll; shot "settings-$sec-2"; scroll; shot "settings-$sec-3"
 done
 # Appearance looks: Tiles (light) and Spotlight, then back to VantaView.
@@ -171,10 +171,6 @@ menu "Settings"; tap_text "Appearance"; sleep 1; tap_text "VantaView"; sleep 2
 # On its side: Home, Live TV, Movies, Settings.
 rotate 1
 for page in "Home" "Live TV" "TV Guide" "Movies" "Settings"; do menu "$page"; shot "landscape-$page"; done
-# A film's page sideways: the artwork across the page and the streams panel on the right.
-menu "Movies"; scroll; tap_re '★' tap 250; sleep 15; shot landscape-details; key BACK; sleep 1
-# A series' page sideways: the episodes in the panel.
-menu "TV Series"; scroll; tap_re '★' tap 250; sleep 10; shot landscape-series; key BACK
 rotate 0
 # Language: switch this profile to German and look round, so untranslated text stands out.
 menu "Settings"; tap_text "Appearance"; sleep 1; for i in 1 2 3 4 5 6; do scroll; done; shot appearance-language; tap_text "Deutsch"; sleep 3; shot appearance-de

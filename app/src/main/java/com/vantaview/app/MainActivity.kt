@@ -102,10 +102,6 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         com.vantaview.app.ui.TvInput.isTv = packageManager.hasSystemFeature(android.content.pm.PackageManager.FEATURE_LEANBACK)
-        // The app always lays itself out around the status bar, navigation bar and camera cutout (AppShell), and
-        // never hands that back to Android: switching it back and forth for the players left the pages with the
-        // edges from the last time a player was sideways, shifting every page right with a strip down the left.
-        androidx.core.view.WindowCompat.setDecorFitsSystemWindows(window, false)
         // Automatic backups after playlist or profile changes (when switched on in Settings).
         backups.startAutomatic()
         // Settings › Updates: look for a new version every time VantaView starts (not on a screen turn).
