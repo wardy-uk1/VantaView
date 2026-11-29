@@ -225,10 +225,11 @@ fun LiveScreen(
             androidx.compose.runtime.CompositionLocalProvider(LocalPlaylistTags provides tags) {
             if (wide) {
                 Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                    // The groups in a side panel, like the panels on film and series pages.
                     LazyColumn(
-                        Modifier.width(260.dp).fillMaxHeight(),
+                        Modifier.width(260.dp).fillMaxHeight().clip(RoundedCornerShape(18.dp)).background(Vanta.Panel.copy(alpha = 0.6f)),
                         verticalArrangement = Arrangement.spacedBy(6.dp),
-                        contentPadding = PaddingValues(bottom = 16.dp),
+                        contentPadding = PaddingValues(10.dp),
                     ) {
                         item { FilterChip("All channels", filter == Filter.All, Modifier.fillMaxWidth()) { vm.filter.value = Filter.All } }
                         item { FilterChip("★ Favourites", filter == Filter.Favourites, Modifier.fillMaxWidth()) { vm.filter.value = Filter.Favourites } }
@@ -466,7 +467,7 @@ internal fun CategoryRow(categories: List<CategoryEntity>, filter: Filter, radio
 
 @Composable
 internal fun FilterChip(label: String, selected: Boolean, modifier: Modifier = Modifier, onClick: () -> Unit) {
-    FocusCard(onClick = onClick, selected = selected, modifier = modifier) {
+    FocusCard(onClick = onClick, selected = selected, modifier = modifier, shape = RoundedCornerShape(50), padding = PaddingValues(horizontal = 16.dp, vertical = 9.dp)) {
         Text(
             label,
             color = if (selected) Vanta.Cyan else Vanta.Text,
@@ -556,7 +557,7 @@ private fun ChannelItem(
                 tint = if (row.isFav) androidx.compose.ui.graphics.Color(0xFFFFEA00) else Vanta.TextDim.copy(alpha = 0.45f),
             )
         }
-        com.vantaview.app.ui.FillCard(onClick = { onPlay(row.channel.id) }, modifier = Modifier.weight(1f)) { textColour, dimColour ->
+        com.vantaview.app.ui.FillCard(onClick = { onPlay(row.channel.id) }, modifier = Modifier.weight(1f), shape = RoundedCornerShape(14.dp)) { textColour, dimColour ->
             // Looks with a fill colour (Broadcast, Classic) turn the focused row's text dark.
             val filled = textColour != Vanta.Text
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.alpha(if (event) 0.65f else 1f)) {
@@ -564,8 +565,10 @@ private fun ChannelItem(
                     row.channel.number.toString(),
                     color = dimColour, fontSize = 13.sp, modifier = Modifier.width(44.dp), maxLines = 1,
                 )
+                // The logo on a light tile, so dark logos show too.
                 Box(
-                    Modifier.size(width = 56.dp, height = 36.dp).clip(RoundedCornerShape(6.dp)).background(Vanta.Bg),
+                    Modifier.size(width = 68.dp, height = 44.dp).clip(RoundedCornerShape(10.dp))
+                        .background(androidx.compose.ui.graphics.Brush.verticalGradient(listOf(Vanta.SurfaceHigh, Vanta.Bg))),
                     contentAlignment = Alignment.Center,
                 ) {
                     if (row.channel.logo != null) {
@@ -573,7 +576,7 @@ private fun ChannelItem(
                             model = row.channel.logo,
                             contentDescription = null,
                             contentScale = ContentScale.Fit,
-                            modifier = Modifier.fillMaxSize().padding(2.dp),
+                            modifier = Modifier.fillMaxSize().padding(5.dp),
                         )
                     }
                 }
@@ -581,7 +584,7 @@ private fun ChannelItem(
                 Column {
                     Text(
                         ChannelNames.display(name),
-                        color = textColour, fontSize = 16.sp,
+                        color = textColour, fontSize = 16.sp, fontWeight = FontWeight.SemiBold,
                         maxLines = if (wide) 1 else 2, overflow = if (wide) TextOverflow.Clip else TextOverflow.Ellipsis,
                         modifier = if (wide) Modifier.scrollWhenFocused() else Modifier,
                     )
