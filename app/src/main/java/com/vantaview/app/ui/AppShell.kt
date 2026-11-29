@@ -65,6 +65,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.delay
+import androidx.compose.runtime.snapshotFlow
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 
 /** Fires when the menu's current page is chosen again, so the page can go back to its start. */
@@ -130,11 +132,26 @@ fun AppShell(
         LaunchedEffect(railShown, focusRail) {
             if (railShown && focusRail) { delay(80); runCatching { railFocus.requestFocus() }; focusRail = false }
         }
+        // The phone menu could be left part-way open, as a strip down the left of Home that stayed until the app
+        // was closed. Swiping sideways anywhere (on a row of posters, or Android's own Back swipe from the edge)
+        // dragged the menu out, and when the swipe was taken over (by Android's Back gesture, or the row) the menu
+        // never finished opening or closing. So swiping now only closes an open menu (the menu button opens it),
+        // a menu left part-way is closed, and so is any open menu when the page changes.
+        val density = androidx.compose.ui.platform.LocalDensity.current
+        val sheetPx = with(density) { DrawerWidth.toPx() }
+        LaunchedEffect(drawer) {
+            snapshotFlow { drawer.currentOffset }.collectLatest { x ->
+                if (!x.isFinite() || x >= -0.5f || x <= -sheetPx + 0.5f) return@collectLatest
+                delay(700)
+                if (!drawer.isAnimationRunning) runCatching { drawer.close() }
+            }
+        }
+        LaunchedEffect(current) { if (!drawer.isClosed) runCatching { drawer.close() } }
         ModalNavigationDrawer(
             drawerState = drawer,
-            gesturesEnabled = !wide && current != null,
+            gesturesEnabled = !wide && current != null && drawer.isOpen,
             drawerContent = {
-                ModalDrawerSheet(drawerContainerColor = Vanta.Panel, modifier = Modifier.width(260.dp)) {
+                ModalDrawerSheet(drawerContainerColor = Vanta.Panel, modifier = Modifier.width(DrawerWidth)) {
                     Column(Modifier.verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(bottom = 12.dp)) {
                             VantaLogo(size = 40.dp)
@@ -223,6 +240,9 @@ fun AppShell(
         BackHandler(enabled = autoHide && !railShown) { showRail() }
     }
 }
+
+/** Width of the phone menu. */
+private val DrawerWidth = 260.dp
 
 /** The sections in a bar across the top (Broadcast and Classic looks), with the clock and profile. */
 @Composable
