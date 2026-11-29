@@ -38,6 +38,7 @@ import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.collectLatest
 import okhttp3.OkHttpClient
 import java.time.Instant
 import javax.inject.Inject
@@ -79,7 +80,40 @@ class HomeViewModel @Inject constructor(
     library: com.vantaview.app.data.library.LibraryStore,
     newEpisodes: com.vantaview.app.data.library.NewEpisodes,
     profiles: ProfileRepository,
+    private val collections: com.vantaview.app.data.collections.Collections,
 ) : ViewModel() {
+    /** A row of titles on Home: an add-on catalogue or one of your collections. */
+    data class TitleRow(val key: String, val title: String, val items: List<com.vantaview.app.data.addon.MetaPreview>, val type: String?)
+
+    private val _featured = MutableStateFlow<List<com.vantaview.app.data.addon.MetaPreview>>(emptyList())
+    /** The banner at the top of Home: popular films and series from your add-ons, taking turns. */
+    val featured: StateFlow<List<com.vantaview.app.data.addon.MetaPreview>> = _featured
+    private val _titleRows = MutableStateFlow<List<TitleRow>>(emptyList())
+    /** Your collections, then the first few add-on catalogues of films and series. */
+    val titleRows: StateFlow<List<TitleRow>> = _titleRows
+
+    private suspend fun buildTitleRows() {
+        val kids = profile.value?.isKids == true
+        val movies = runCatching { if (kids) addons.kidsCatalogs("movie") else addons.catalogs("movie") }.getOrDefault(emptyList()).filter { it.addon.entity.id > 0 }
+        val series = runCatching { if (kids) addons.kidsCatalogs("series") else addons.catalogs("series") }.getOrDefault(emptyList()).filter { it.addon.entity.id > 0 }
+        val firsts = listOfNotNull(movies.firstOrNull(), series.firstOrNull())
+        val loaded = firsts.associate { it.key to runCatching { addons.loadCatalog(it) }.getOrDefault(emptyList()) }
+        // Banner: films and series taking turns, ones with artwork first.
+        val a = loaded[movies.firstOrNull()?.key].orEmpty(); val b = loaded[series.firstOrNull()?.key].orEmpty()
+        _featured.value = (0 until maxOf(a.size, b.size)).flatMap { i -> listOfNotNull(a.getOrNull(i), b.getOrNull(i)) }
+            .filter { it.id.startsWith("tt") || it.poster != null }.take(8)
+        val own = if (kids) emptyList() else collections.all.value.mapNotNull { c ->
+            runCatching { collections.titles(c) }.getOrNull()?.takeIf { it.isNotEmpty() }?.let { TitleRow("col:" + c.id, c.name, it, null) }
+        }
+        // A few add-on rows (films and series taking turns), after the ones that made the banner.
+        val picks = (0 until 3).flatMap { i -> listOfNotNull(movies.getOrNull(i), series.getOrNull(i)) }
+        val catalogRows = picks.mapNotNull { ref ->
+            val items = loaded[ref.key] ?: runCatching { addons.loadCatalog(ref) }.getOrDefault(emptyList())
+            items.takeIf { it.isNotEmpty() }?.let { TitleRow(ref.key, ref.catalog.name.ifBlank { ref.title } + (if (ref.catalog.type == "series") " · " + com.vantaview.app.ui.tr("Series") else " · " + com.vantaview.app.ui.tr("Movies")), it, ref.catalog.type) }
+        }
+        _titleRows.value = own + catalogRows
+    }
+
     /** Titles shared with this profile that Home hasn't shown yet. */
     val newShares: StateFlow<List<com.vantaview.app.data.library.LibraryStore.Shared>> = library.shared
         .mapLatest { library.unseenShares() }
@@ -157,6 +191,9 @@ class HomeViewModel @Inject constructor(
         }
         viewModelScope.launch {
             combine(history.entries, profile) { e, _ -> e }.collect { buildContinue(it) }
+        }
+        viewModelScope.launch {
+            combine(addons.observe(), profile, collections.all) { _, _, _ -> }.collectLatest { buildTitleRows() }
         }
         viewModelScope.launch {
             combine(session.current, session.lastChannelChanges, parental.changes) { _, _, _ -> }.collect { loadPreview() }

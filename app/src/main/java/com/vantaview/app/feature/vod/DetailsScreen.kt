@@ -78,88 +78,78 @@ fun DetailsScreen(
 
     BoxWithConstraints(Modifier.fillMaxSize().background(Vanta.Bg)) {
         val wide = maxWidth >= 720.dp
-        meta?.background?.let { bg ->
-            AsyncImage(
-                model = bg, contentDescription = null, contentScale = ContentScale.Crop,
-                modifier = Modifier.fillMaxWidth().height(if (wide) 380.dp else 240.dp),
-            )
-        }
-        // The trailer, playing behind the header after 20 seconds on the page (Settings › Playback).
         val yt = meta?.trailer
-        if (trailerOn && yt != null) {
-            TrailerView(yt, muted, Modifier.fillMaxWidth().height(if (wide) 380.dp else 240.dp))
+        val art = meta?.background ?: poster
+        val logo = meta?.logo ?: vm.id.takeIf { it.startsWith("tt") }?.let { "https://images.metahub.space/logo/medium/$it/img" }
+        val saved by vm.saved.collectAsStateWithLifecycle()
+
+        // TVs and wide screens: a film's streams fill the side panel by themselves (as add-ons answer), as they
+        // do again on coming back from the player.
+        LaunchedEffect(wide, meta != null, isSeries, ui.choice == null, ui.blocked) {
+            if (wide && meta != null && !isSeries && ui.choice == null && !ui.blocked) vm.showStreams(null)
         }
-        if (meta?.background != null || (trailerOn && yt != null)) {
-            Box(
-                Modifier.fillMaxWidth().height(if (wide) 380.dp else 240.dp)
-                    .background(Brush.verticalGradient(listOf(Color(0x6607080F), Vanta.Bg)))
-            )
+
+        val titleBlock: @Composable () -> Unit = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                TitleLogo(logo, name, wide)
+                val facts = listOfNotNull(meta?.year, meta?.runtime).joinToString("  ·  ")
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    meta?.rating?.let { r ->
+                        Text("IMDb $r", color = Color(0xFF1A1300), fontWeight = FontWeight.Black, fontSize = 13.sp,
+                            modifier = Modifier.background(Color(0xFFF5C518), RoundedCornerShape(5.dp)).padding(horizontal = 6.dp, vertical = 2.dp))
+                    }
+                    if (facts.isNotEmpty()) Text(facts, color = Color(0xE6FFFFFF), fontSize = 14.sp)
+                }
+                if (!meta?.genres.isNullOrEmpty()) FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    meta!!.genres.take(4).forEach { g ->
+                        Text(g, color = Color(0xE6FFFFFF), fontSize = 12.sp,
+                            modifier = Modifier.background(Color(0x33FFFFFF), RoundedCornerShape(50)).padding(horizontal = 10.dp, vertical = 3.dp))
+                    }
+                }
+                // Films: when it would end if started now (or resumed, from where it was left), in this device's time.
+                if (!isSeries) endsIfStarted(meta?.runtime, ui.progress?.takeIf { it.resumable }?.remainingMs)?.let {
+                    Text(it, color = Vanta.Cyan, fontSize = 13.sp)
+                }
+                // Which of the provider's groups it's in, so the language or country is clear ("DE - FILME 2025/2026").
+                meta?.group?.let { g -> Text(com.vantaview.app.ui.tr("In your playlist: {0}", g), color = Vanta.Cyan, fontSize = 13.sp) }
+            }
         }
-        LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-            item {
-                FocusCard(onClick = onBack) { Text("‹ Back", color = Vanta.Text) }
-            }
-            if (ui.blocked) {
-                item { Text("This title isn't available on a Kids profile.", color = Vanta.Text, fontSize = 18.sp) }
-                return@LazyColumn
-            }
-            item {
-                Row(verticalAlignment = Alignment.Bottom) {
-                    Box(Modifier.width(if (wide) 170.dp else 110.dp).height(if (wide) 255.dp else 165.dp).clip(RoundedCornerShape(12.dp)).background(Vanta.SurfaceHigh)) {
-                        if (poster != null) AsyncImage(model = poster, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
-                    }
-                    Spacer(Modifier.width(16.dp))
-                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        Text(name, color = Vanta.Text, fontSize = if (wide) 30.sp else 22.sp, fontWeight = FontWeight.Black, maxLines = 3, overflow = TextOverflow.Ellipsis)
-                        val facts = listOfNotNull(meta?.year, meta?.runtime, meta?.rating?.let { "IMDb $it" }).joinToString("  ·  ")
-                        if (facts.isNotEmpty()) Text(facts, color = Vanta.TextDim, fontSize = 14.sp)
-                        // Films: when it would end if started now (or resumed, from where it was left), in this device's time.
-                        if (!isSeries) endsIfStarted(meta?.runtime, ui.progress?.takeIf { it.resumable }?.remainingMs)?.let {
-                            Text(it, color = Vanta.Cyan, fontSize = 13.sp)
-                        }
-                        if (!meta?.genres.isNullOrEmpty()) Text(meta!!.genres.joinToString(", "), color = Vanta.TextDim, fontSize = 13.sp)
-                        // Which of the provider's groups it's in, so the language or country is clear ("DE - FILME 2025/2026").
-                        meta?.group?.let { g -> Text(com.vantaview.app.ui.tr("In your playlist: {0}", g), color = Vanta.Cyan, fontSize = 13.sp) }
-                    }
-                }
-            }
-            if (isSeries) vm.continueVideo()?.let { v ->
-                item {
-                    val p = ui.progress
-                    val code = "S${v.season} E${v.episode}"
-                    val label = when {
-                        ui.finding == v.id -> "Finding streams…"
-                        p != null && p.videoId == v.id && p.resumable -> "▶  Resume $code · ${minutesLeft(p.remainingMs)}"
-                        else -> "▶  Play $code"
-                    }
-                    GradientButton(label, onClick = { vm.play(v, false) }, enabled = ui.finding == null)
-                }
-            }
-            if (!isSeries) item {
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
-                    val p = ui.progress?.takeIf { it.resumable }
-                    GradientButton(
-                        when {
-                            ui.finding != null -> "Finding streams…"
-                            p != null -> "▶  Resume · ${minutesLeft(p.remainingMs)}"
-                            else -> "▶  Play"
-                        },
-                        onClick = { vm.play(null, false) }, enabled = ui.finding == null,
-                    )
-                    FocusCard(onClick = { vm.play(null, true) }) { Text("Choose stream", color = Vanta.Text) }
-                }
-            }
-            item {
-                // Watchlist and Watched (shown in Library).
-                val saved by vm.saved.collectAsStateWithLifecycle()
+
+        val actions: @Composable () -> Unit = {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    if (isSeries) vm.continueVideo()?.let { v ->
+                        val p = ui.progress
+                        val code = "S${v.season} E${v.episode}"
+                        GradientButton(
+                            when {
+                                ui.finding == v.id -> "Finding streams…"
+                                p != null && p.videoId == v.id && p.resumable -> "▶  Resume $code · ${minutesLeft(p.remainingMs)}"
+                                else -> "▶  Play $code"
+                            },
+                            onClick = { vm.play(v, false) }, enabled = ui.finding == null,
+                        )
+                    }
+                    if (!isSeries) {
+                        val p = ui.progress?.takeIf { it.resumable }
+                        GradientButton(
+                            when {
+                                ui.finding != null -> "Finding streams…"
+                                p != null -> "▶  Resume · ${minutesLeft(p.remainingMs)}"
+                                else -> "▶  Play"
+                            },
+                            onClick = { vm.play(null, false) }, enabled = ui.finding == null,
+                        )
+                        // On wide screens the streams are already in the side panel.
+                        if (!wide) FocusCard(onClick = { vm.play(null, true) }) { Text("Choose stream", color = Vanta.Text) }
+                    }
                     FocusCard(onClick = vm::toggleWatchlist, selected = saved.first) {
                         Text(if (saved.first) "✓ On Watchlist" else "+ Watchlist", color = if (saved.first) Vanta.Cyan else Vanta.Text)
                     }
                     FocusCard(onClick = vm::toggleWatched, selected = saved.second) {
                         Text(if (saved.second) "✓ Watched" else "Mark watched", color = if (saved.second) Vanta.Cyan else Vanta.Text)
                     }
-                    meta?.trailer?.let { yt ->
+                    yt?.let {
                         // Trailers are on YouTube: open the YouTube app, or the website if there's no app.
                         FocusCard(onClick = {
                             val app = android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse("vnd.youtube:$yt"))
@@ -171,60 +161,76 @@ fun DetailsScreen(
                     }
                 }
                 if (noYouTube) Text("There's no YouTube app or browser here to play the trailer.", color = Vanta.TextDim, fontSize = 13.sp)
+                ui.message?.takeIf { ui.messageFor == null || wide }?.let { m -> Text(m, color = Vanta.Error) }
+                if (ui.webLinks.isNotEmpty()) WebLinks(ui.webLinks)
             }
-            ui.message?.takeIf { ui.messageFor == null }?.let { m -> item { Text(m, color = Vanta.Error) } }
-            if (ui.webLinks.isNotEmpty()) item { WebLinks(ui.webLinks) }
-            meta?.description?.let { d -> item { Text(d, color = Vanta.Text, fontSize = 15.sp, lineHeight = 22.sp) } }
-            if (!meta?.director.isNullOrEmpty()) item { Text(com.vantaview.app.ui.tr("Director: {0}", meta!!.director.joinToString(", ")), color = Vanta.TextDim, fontSize = 14.sp) }
-            if (!meta?.cast.isNullOrEmpty()) item {
-                if (vm.browse.hasTmdb) Column {
-                    Text("Cast", color = Vanta.Text, fontSize = 17.sp, fontWeight = FontWeight.Bold)
-                    Spacer(Modifier.height(6.dp))
-                    // Pick someone to see what else they're in.
-                    androidx.compose.foundation.lazy.LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        items(meta!!.cast.take(15).size) { i ->
-                            val person = meta.cast[i]
-                            FocusCard(onClick = { onPerson(person) }) { Text(person, color = Vanta.Text, fontSize = 14.sp) }
+        }
+
+        val about: @Composable () -> Unit = {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                meta?.description?.let { d -> Text(d, color = Vanta.Text, fontSize = 15.sp, lineHeight = 22.sp, maxLines = if (wide) 6 else Int.MAX_VALUE, overflow = TextOverflow.Ellipsis) }
+                if (!meta?.director.isNullOrEmpty()) Text(com.vantaview.app.ui.tr("Director: {0}", meta!!.director.joinToString(", ")), color = Vanta.TextDim, fontSize = 14.sp)
+                if (!meta?.cast.isNullOrEmpty()) {
+                    if (vm.browse.hasTmdb) Column {
+                        Text("Cast", color = Vanta.Text, fontSize = 17.sp, fontWeight = FontWeight.Bold)
+                        Spacer(Modifier.height(6.dp))
+                        // Pick someone to see what else they're in.
+                        LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            items(meta!!.cast.take(15)) { person ->
+                                FocusCard(onClick = { onPerson(person) }, shape = RoundedCornerShape(50)) { Text(person, color = Vanta.Text, fontSize = 14.sp) }
+                            }
                         }
-                    }
-                } else Text(com.vantaview.app.ui.tr("Cast: {0}", meta!!.cast.take(8).joinToString(", ")), color = Vanta.TextDim, fontSize = 14.sp)
-            }
-            if (ui.loading) item { Text("Loading details…", color = Vanta.TextDim) }
-            else if (meta == null) item {
-                Text(
+                    } else Text(com.vantaview.app.ui.tr("Cast: {0}", meta!!.cast.take(8).joinToString(", ")), color = Vanta.TextDim, fontSize = 14.sp)
+                }
+                if (ui.loading) Text("Loading details…", color = Vanta.TextDim)
+                else if (meta == null) Text(
                     if (isSeries) "None of your add-ons has details for this title, so its episodes can't be listed. Cinemeta usually fills this in." else "None of your add-ons has details for this title.",
                     color = Vanta.TextDim,
                 )
             }
+        }
 
+        val moreLike: @Composable () -> Unit = {
+            if (ui.moreLike.isNotEmpty()) Column {
+                Text("More like this", color = Vanta.Text, fontSize = 17.sp, fontWeight = FontWeight.Bold)
+                Spacer(Modifier.height(6.dp))
+                LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    items(ui.moreLike) { m -> PosterCard(m, onClick = { vm.openSimilar(m, onOpenTitle) }) }
+                }
+            }
+        }
+
+        // Seasons and episodes, as list items (the page on phones, the side panel on wide screens).
+        val pad = Modifier.padding(horizontal = if (wide) 0.dp else 16.dp)
+        val episodeItems: androidx.compose.foundation.lazy.LazyListScope.() -> Unit = {
             if (isSeries && meta != null) {
                 val seasons = meta.videos.map { it.season }.distinct().sorted()
-                if (seasons.size > 1 || ui.comingSeasons.isNotEmpty()) item {
-                    LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                if (seasons.size > 1 || ui.comingSeasons.isNotEmpty()) item(key = "seasons") {
+                    LazyRow(pad, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         items(seasons) { s ->
-                            FocusCard(onClick = { vm.selectSeason(s) }, selected = ui.season == s) {
+                            FocusCard(onClick = { vm.selectSeason(s) }, selected = ui.season == s, shape = RoundedCornerShape(50)) {
                                 Text(if (s == 0) "Specials" else "Season $s", color = if (ui.season == s) Vanta.Cyan else Vanta.Text)
                             }
                         }
                         // Seasons announced but not out yet.
                         items(ui.comingSeasons.filter { (n, _) -> n !in seasons }) { (n, date) ->
-                            FocusCard(onClick = { comingInfo = n to date }) {
+                            FocusCard(onClick = { comingInfo = n to date }, shape = RoundedCornerShape(50)) {
                                 Text("Season $n · Coming soon", color = Vanta.TextDim, maxLines = 1)
                             }
                         }
                     }
                 }
                 comingInfo?.let { (n, date) ->
-                    item {
+                    item(key = "coming") {
                         Text(
                             (comingDate(date)?.let { com.vantaview.app.ui.tr("Season {0} is coming on {1}.", n, it) } ?: com.vantaview.app.ui.tr("Season {0} is coming (no date yet).", n)) +
                                 " " + com.vantaview.app.ui.tr("Add the series to your Watchlist and Home will show a New episode badge when it starts."),
-                            color = Vanta.Cyan, fontSize = 14.sp,
+                            color = Vanta.Cyan, fontSize = 14.sp, modifier = pad,
                         )
                     }
                 }
                 val episodes = meta.videos.filter { ui.season == null || it.season == ui.season }
-                if (episodes.isEmpty()) item { Text("No episodes listed.", color = Vanta.TextDim) }
+                if (episodes.isEmpty()) item(key = "none") { Text("No episodes listed.", color = Vanta.TextDim, modifier = pad) }
                 items(episodes, key = { it.id }) { v ->
                     val p = ui.progress?.takeIf { it.videoId == v.id }
                     val note = when {
@@ -235,22 +241,79 @@ fun DetailsScreen(
                         p.resumable -> "Resume · ${minutesLeft(p.remainingMs)}"
                         else -> null
                     }
-                    EpisodeRow(v, finding = ui.finding == v.id, note = ui.message?.takeIf { ui.messageFor == v.id } ?: note, problem = ui.messageFor == v.id && ui.message != null, onPlay = { vm.play(v, false) }, onMore = { episodeActions = v })
+                    EpisodeRow(
+                        v, finding = ui.finding == v.id, note = ui.message?.takeIf { ui.messageFor == v.id } ?: note,
+                        problem = ui.messageFor == v.id && ui.message != null, compact = wide, modifier = pad,
+                        // Settings › Playback › When you press Play: the list (in the side panel here), or the best stream.
+                        onPlay = { if (wide && vm.playback.chooseStreams) vm.showStreams(v) else vm.play(v, false) },
+                        onMore = { episodeActions = v },
+                    )
                 }
             }
+        }
 
-            // Similar titles go last, under the episodes.
-            if (ui.moreLike.isNotEmpty()) item {
-                Column {
-                    Text("More like this", color = Vanta.Text, fontSize = 17.sp, fontWeight = FontWeight.Bold)
-                    Spacer(Modifier.height(6.dp))
-                    androidx.compose.foundation.lazy.LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        items(ui.moreLike.size) { i ->
-                            val m = ui.moreLike[i]
-                            PosterCard(m, onClick = { vm.openSimilar(m, onOpenTitle) })
+        if (wide) {
+            // The artwork fills the page (or the trailer, after 20 seconds), darkened on the left for the writing.
+            if (art != null) AsyncImage(model = art, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
+            if (trailerOn && yt != null) TrailerView(yt, muted, Modifier.fillMaxSize())
+            Box(Modifier.fillMaxSize().background(Brush.horizontalGradient(0f to Vanta.Bg.copy(alpha = 0.97f), 0.45f to Vanta.Bg.copy(alpha = 0.8f), 0.75f to Vanta.Bg.copy(alpha = 0.35f), 1f to Vanta.Bg.copy(alpha = 0.55f))))
+            Box(Modifier.fillMaxSize().background(Brush.verticalGradient(0.55f to Color.Transparent, 1f to Vanta.Bg.copy(alpha = 0.9f))))
+            Row(Modifier.fillMaxSize().padding(horizontal = 28.dp, vertical = 20.dp), horizontalArrangement = Arrangement.spacedBy(24.dp)) {
+                LazyColumn(Modifier.weight(1f).fillMaxSize(), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                    item { FocusCard(onClick = onBack) { Text("‹ Back", color = Vanta.Text) } }
+                    if (ui.blocked) {
+                        item { Text("This title isn't available on a Kids profile.", color = Vanta.Text, fontSize = 18.sp) }
+                        return@LazyColumn
+                    }
+                    item { titleBlock() }
+                    item { actions() }
+                    item { about() }
+                    item { moreLike() }
+                }
+                if (!ui.blocked) Column(
+                    Modifier.width(400.dp).fillMaxSize().clip(RoundedCornerShape(18.dp)).background(Vanta.Panel.copy(alpha = 0.88f)).padding(14.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    val c = ui.choice?.takeIf { it.inPanel }
+                    // A series: its episodes, or the streams of the one picked (with the way back to the list).
+                    if (isSeries && c?.video != null) {
+                        FocusCard(onClick = vm::closeStreams) { Text("‹ Episodes", color = Vanta.Text) }
+                        Text(c.subtitle ?: "", color = Vanta.Text, fontWeight = FontWeight.Bold, fontSize = 16.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    } else Text(if (isSeries) "Episodes" else "Streams", color = Vanta.Text, fontWeight = FontWeight.Bold, fontSize = 18.sp)
+                    LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        if (isSeries && c?.video == null) episodeItems()
+                        else if (c != null) {
+                            streamRows(c.streams, null, c.loading) { i -> vm.pick(i) }
+                            if (!c.loading && c.streams.isEmpty()) item {
+                                Text(ui.message ?: "Your add-ons found no playable streams.", color = Vanta.TextDim, fontSize = 14.sp)
+                            }
+                        } else if (!isSeries && meta == null && !ui.loading) item {
+                            Text("None of your add-ons has details for this title.", color = Vanta.TextDim, fontSize = 14.sp)
                         }
                     }
                 }
+            }
+        } else {
+            // Phones: big artwork at the top with the title's logo over it, then everything in one list.
+            val headerH = 300.dp
+            LazyColumn(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                item {
+                    Box(Modifier.fillMaxWidth().height(headerH)) {
+                        if (art != null) AsyncImage(model = art, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
+                        if (trailerOn && yt != null) TrailerView(yt, muted, Modifier.fillMaxSize())
+                        Box(Modifier.fillMaxSize().background(Brush.verticalGradient(0f to Color(0x6607080F), 0.45f to Color.Transparent, 1f to Vanta.Bg)))
+                        FocusCard(onClick = onBack, modifier = Modifier.padding(12.dp)) { Text("‹ Back", color = Vanta.Text) }
+                        if (!ui.blocked) Box(Modifier.align(Alignment.BottomStart).padding(horizontal = 16.dp)) { titleBlock() }
+                    }
+                }
+                if (ui.blocked) {
+                    item { Text("This title isn't available on a Kids profile.", color = Vanta.Text, fontSize = 18.sp, modifier = Modifier.padding(horizontal = 16.dp)) }
+                    return@LazyColumn
+                }
+                item { Box(Modifier.padding(horizontal = 16.dp)) { actions() } }
+                item { Box(Modifier.padding(horizontal = 16.dp)) { about() } }
+                episodeItems()
+                item { Box(Modifier.padding(start = 16.dp, end = 16.dp, bottom = 24.dp)) { moreLike() } }
             }
         }
     }
@@ -267,20 +330,21 @@ fun DetailsScreen(
         )
     }
 
-    ui.choice?.let { c ->
+    val wideNow = androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp >= 720
+    ui.choice?.takeIf { !(it.inPanel && wideNow) }?.let { c ->
         StreamListDialog(
             title = listOfNotNull(c.title, c.subtitle).joinToString(" · "),
-            streams = c.streams, current = null, onPick = vm::pick, onDismiss = vm::dismissChoice, loading = c.loading,
+            streams = c.streams, current = null, onPick = { i -> vm.pick(i); if (c.inPanel) vm.dismissChoice() }, onDismiss = vm::dismissChoice, loading = c.loading,
         )
     }
 }
 
 @Composable
-private fun EpisodeRow(v: Video, finding: Boolean, note: String?, problem: Boolean = false, onPlay: () -> Unit, onMore: () -> Unit) {
-    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+private fun EpisodeRow(v: Video, finding: Boolean, note: String?, problem: Boolean = false, compact: Boolean = false, modifier: Modifier = Modifier, onPlay: () -> Unit, onMore: () -> Unit) {
+    Row(modifier, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         FocusCard(onClick = onPlay, onLongClick = onMore, modifier = Modifier.weight(1f)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Box(Modifier.size(width = 112.dp, height = 63.dp).clip(RoundedCornerShape(8.dp)).background(Vanta.Bg)) {
+                Box(Modifier.size(width = if (compact) 96.dp else 112.dp, height = if (compact) 54.dp else 63.dp).clip(RoundedCornerShape(8.dp)).background(Vanta.Bg)) {
                     if (v.thumbnail != null) AsyncImage(model = v.thumbnail, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
                 }
                 Spacer(Modifier.width(12.dp))
@@ -397,4 +461,15 @@ private fun endsIfStarted(runtime: String?, remainingMs: Long?): String? {
     val fmt = java.text.SimpleDateFormat(if (android.text.format.DateFormat.is24HourFormat(context)) "HH:mm" else "h:mm a", com.vantaview.app.ui.I18n.locale)
     val at = fmt.format(java.util.Date(now + minutes * 60_000))
     return if (remainingMs != null) com.vantaview.app.ui.tr("Ends at {0} if you carry on now", at) else com.vantaview.app.ui.tr("Ends at {0} if you start now", at)
+}
+
+/** The title's logo when there is one (as on film and series pages elsewhere), or its name in big letters. */
+@Composable
+private fun TitleLogo(logo: String?, name: String, wide: Boolean) {
+    var failed by remember(logo) { mutableStateOf(logo == null) }
+    if (!failed) AsyncImage(
+        model = logo, contentDescription = name, contentScale = ContentScale.Fit, alignment = Alignment.CenterStart,
+        onError = { failed = true },
+        modifier = Modifier.fillMaxWidth(if (wide) 0.75f else 0.7f).height(if (wide) 110.dp else 80.dp),
+    ) else Text(name, color = Color.White, fontSize = if (wide) 34.sp else 26.sp, fontWeight = FontWeight.Black, maxLines = 3, overflow = TextOverflow.Ellipsis)
 }

@@ -108,6 +108,13 @@ fun CatalogScreen(
                 }
             }
             item { FocusCard(onClick = { picking = "source" }, selected = filter.source != null) { Text("Source: ${filter.source ?: "Any"} ▾", color = Vanta.Text, fontSize = 14.sp) } }
+            // One catalogue only (with ▦ Posters: one catalogue as a grid).
+            item {
+                val rowName = filter.row?.let { k -> ui.rows.firstOrNull { it.key == k }?.title }
+                FocusCard(onClick = { picking = "row" }, selected = filter.row != null) {
+                    Text(com.vantaview.app.ui.tr("Catalogue: {0}", rowName ?: com.vantaview.app.ui.tr("Any")) + " ▾", color = Vanta.Text, fontSize = 14.sp, maxLines = 1)
+                }
+            }
             if (filter.any) item { FocusCard(onClick = { vm.filter.value = CatalogFilter() }) { Text("Clear filters", color = Vanta.Cyan, fontSize = 14.sp) } }
         }
             Spacer(Modifier.height(12.dp))
@@ -119,12 +126,14 @@ fun CatalogScreen(
                     vm.genres().map { g -> g to { vm.filter.value = filter.copy(genre = g) } }
                 "year" -> listOf("Any" to { vm.filter.value = filter.copy(decade = null) }) +
                     CatalogFilter.DECADES.map { d -> CatalogFilter.decadeLabel(d) to { vm.filter.value = filter.copy(decade = d) } }
+                "row" -> listOf("Any" to { vm.filter.value = filter.copy(row = null) }) +
+                    ui.rows.map { r -> r.title to { vm.filter.value = filter.copy(row = r.key) } }
                 else -> listOf("Any" to { vm.filter.value = filter.copy(source = null) }) +
                     vm.sources().map { n -> n to { vm.filter.value = filter.copy(source = n) } }
             }
             androidx.compose.material3.AlertDialog(
                 onDismissRequest = { picking = null }, containerColor = Vanta.Panel,
-                title = { Text(when (what) { "genre" -> "Genre"; "year" -> "Year"; else -> "Source" }, color = Vanta.Text) },
+                title = { Text(when (what) { "genre" -> "Genre"; "year" -> "Year"; "row" -> "Catalogue"; else -> "Source" }, color = Vanta.Text) },
                 text = {
                     androidx.compose.foundation.lazy.LazyColumn(Modifier.heightIn(max = 420.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         items(options.size) { i ->
@@ -193,6 +202,17 @@ fun CatalogScreen(
                 item(key = "header") { header() }
                 if (!wide && bannerItems.isNotEmpty()) item(key = "banner") { HeroBanner(bannerLabel, bannerItems, null, 190.dp, onOpen) }
                 if (ui.tiles.isNotEmpty() && !filter.any) browseGroups(ui.tiles, wide, onTile)
+                // Your collections (Settings › Collections).
+                if (filter.row == null) items(ui.collectionRows, key = { "col:" + it.first.id }) { (c, list) ->
+                    val shown = list.filter(filter::keep)
+                    if (shown.isNotEmpty()) Column {
+                        com.vantaview.app.ui.SectionTitle(c.name)
+                        Spacer(Modifier.height(8.dp))
+                        LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                            items(shown, key = { it.id }) { PosterCard(it, onClick = { onOpen(it) }, onFocused = if (wide) ({ m -> focused = m }) else null) }
+                        }
+                    }
+                }
                 items(ui.traktRows, key = { it.key }) { row ->
                     val shown = row.items.filter(filter::keep) // Trakt's own order
                     if (shown.isNotEmpty()) Column {

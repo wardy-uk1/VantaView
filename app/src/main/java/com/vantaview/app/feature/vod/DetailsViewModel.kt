@@ -33,6 +33,8 @@ data class StreamChoice(
     val video: Video? = null,
     /** Still waiting for some add-ons: more streams may be added to the list. */
     val loading: Boolean = false,
+    /** Shown in the page's side panel (TVs and wide screens) rather than a pop-up list. */
+    val inPanel: Boolean = false,
 )
 
 data class DetailsUi(
@@ -190,8 +192,24 @@ class DetailsViewModel @Inject constructor(
 
     private var findJob: kotlinx.coroutines.Job? = null
 
-    fun play(video: Video?, choose: Boolean) {
+    /** The side panel (TVs and wide screens): the film's or an episode's streams, listed as add-ons answer. */
+    fun showStreams(video: Video?) = play(video, choose = true, inPanel = true)
+
+    /** Back from an episode's streams to the episode list, in the side panel. */
+    fun closeStreams() { findJob?.cancel(); _ui.update { it.copy(choice = null) } }
+
+    fun play(video: Video?, choose: Boolean, inPanel: Boolean = false) {
         if (_ui.value.blocked) return
+        // The side panel already has this film's or episode's streams: play the best of them straight away.
+        val ready = _ui.value.choice
+        if (!choose && !playback.chooseStreams && ready != null && ready.inPanel && !ready.loading && ready.streams.isNotEmpty() && ready.video?.id == video?.id) {
+            val limit = playback.maxAutoGb.toLong() * 1_073_741_824L
+            val ordered = com.vantaview.app.data.ConnectionTuning.preferFitting(ready.streams, playback.maxQuality) { it.quality }
+                .let { l -> if (limit <= 0) l else l.sortedBy { s -> if ((s.sizeBytes ?: 0L) > limit) 1 else 0 } }
+            session.current = request(ordered, 0, video, ready.subtitle, chosen = false)
+            viewModelScope.launch { _play.send(Unit) }
+            return
+        }
         // Pressing another episode (or ⋯) while one is still looking starts over with the new one.
         findJob?.cancel()
         // An "other" title with a single video plays that video (as Stremio does).
@@ -200,13 +218,18 @@ class DetailsViewModel @Inject constructor(
             val code = if (v.season > 0) "S${v.season} E${v.episode}" else "Episode ${v.episode}"
             listOf(code, v.title).filter { it.isNotBlank() }.joinToString(" · ")
         }
-        _ui.update { it.copy(finding = streamId, message = null, messageFor = video?.id, webLinks = emptyList()) }
+        val season0 = video?.season?.takeIf { it > 0 }
+        val episode0 = video?.episode?.takeIf { video.season > 0 }
+        if (inPanel) _ui.update {
+            it.copy(message = null, messageFor = video?.id, webLinks = emptyList(),
+                choice = StreamChoice(title, subtitle, emptyList(), season0, episode0, video, loading = true, inPanel = true))
+        } else _ui.update { it.copy(finding = streamId, message = null, messageFor = video?.id, webLinks = emptyList(), choice = it.choice?.takeIf { c -> !c.inPanel || !c.loading }) }
         findJob = viewModelScope.launch {
             val hasSource = repo.hasStreamSource(type, streamId)
             val season = video?.season?.takeIf { it > 0 }
             val episode = video?.episode?.takeIf { video.season > 0 }
             // Settings › Playback › When you press Play: the list of streams, or the best one straight away.
-            val list = choose || playback.chooseStreams
+            val list = choose || inPanel || playback.chooseStreams
             var raw: List<AddonStream> = emptyList()
             var streams: List<AddonStream> = emptyList()
             if (hasSource) {
@@ -221,12 +244,14 @@ class DetailsViewModel @Inject constructor(
                         // Torrent results only stay when a debrid account is connected; cached ones are moved up.
                         streams = runCatching { debrid.annotate(found, playback.playTorrents) }.getOrDefault(found.filter { !it.isTorrent })
                         if (list && (streams.isNotEmpty() || done)) {
-                            _ui.update { it.copy(finding = null, choice = StreamChoice(title, subtitle, streams, season, episode, video, loading = !done)) }
+                            _ui.update { it.copy(finding = null, choice = StreamChoice(title, subtitle, streams, season, episode, video, loading = !done, inPanel = inPanel)) }
                         }
                         done || (!list && late && streams.isNotEmpty())
                     }
                 }
             }
+            // The side panel stops "looking" whatever the outcome (the reason shows on the page).
+            if (inPanel) _ui.update { u -> u.copy(choice = StreamChoice(title, subtitle, streams, season, episode, video, loading = false, inPanel = true)) }
             when {
                 !hasSource || (raw.isEmpty() && !repo.hasAddonStreams(type, streamId)) -> _ui.update {
                     it.copy(finding = null, message = "None of your add-ons supply streams for this. Add a stream add-on on the Sources page.")
@@ -244,7 +269,7 @@ class DetailsViewModel @Inject constructor(
                         )
                     }
                 }
-                list -> _ui.update { it.copy(finding = null, choice = StreamChoice(title, subtitle, streams, season, episode, video, loading = false)) }
+                list -> _ui.update { it.copy(finding = null, choice = StreamChoice(title, subtitle, streams, season, episode, video, loading = false, inPanel = inPanel)) }
                 else -> {
                     // Settings: streams that fit the connection are tried first (the bigger ones are still there after),
                     // and very big files (Settings › Playback) after the rest: they're slow to start and to skip through.
@@ -262,7 +287,8 @@ class DetailsViewModel @Inject constructor(
     fun pick(index: Int) {
         val c = _ui.value.choice ?: return
         session.current = request(c.streams, index, c.video, c.subtitle, chosen = true)
-        _ui.update { it.copy(choice = null) }
+        // The side panel keeps its list (for coming back to the page); the pop-up closes.
+        if (!c.inPanel) _ui.update { it.copy(choice = null) }
         viewModelScope.launch { _play.send(Unit) }
     }
 
