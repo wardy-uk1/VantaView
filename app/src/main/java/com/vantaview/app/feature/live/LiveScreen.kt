@@ -642,6 +642,8 @@ private fun FastScroller(state: LazyListState, channels: List<ChannelRow>) {
 private val clock = java.text.SimpleDateFormat("HH:mm", java.util.Locale.UK)
 
 /** "Now: title" with a thin progress bar, then "Next: 20:00 title". Nothing when the channel has no guide. */
+// Android's check misreads this produceState (it does set value): a known false alarm.
+@android.annotation.SuppressLint("ProduceStateDoesNotAssignValue")
 @Composable
 internal fun NowNextLine(
     channel: ChannelEntity, tick: Int, nowNext: suspend (ChannelEntity) -> List<ProgrammeEntity>,

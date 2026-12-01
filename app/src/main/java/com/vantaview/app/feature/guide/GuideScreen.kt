@@ -381,6 +381,8 @@ private fun DetailsPanel(
     }
 }
 
+// Android's check misreads this produceState (it does set value): a known false alarm.
+@android.annotation.SuppressLint("ProduceStateDoesNotAssignValue")
 @Composable
 private fun GuideRow(
     channel: ChannelEntity,
