@@ -1,0 +1,12 @@
+device memory: MemTotal:        1016364 kB
+home: 98 MB
+Search: 71 MB
+Live TV: 92 MB
+TV Guide: 81 MB
+Movies: 92 MB
+Library: 91 MB
+Sources: 86 MB
+Settings: 88 MB
+playing a channel: 83 MB
+guide, playing: 102 MB
+settings: 99 MB
