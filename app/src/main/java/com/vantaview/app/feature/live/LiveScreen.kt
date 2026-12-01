@@ -648,8 +648,8 @@ internal fun NowNextLine(
     nowColour: androidx.compose.ui.graphics.Color? = null, nextColour: androidx.compose.ui.graphics.Color? = null,
 ) {
     if (channel.epgChannelId == null) return
-    val progs by produceState(initialValue = emptyList<ProgrammeEntity>(), channel.id, tick) {
-        this.value = runCatching { nowNext(channel) }.getOrDefault(emptyList())
+    val progs by produceState(emptyList<ProgrammeEntity>(), channel.id, tick) {
+        value = runCatching { nowNext(channel) }.getOrDefault(emptyList())
     }
     val t = System.currentTimeMillis()
     val now = progs.firstOrNull()?.takeIf { it.start <= t }
