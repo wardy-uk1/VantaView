@@ -355,8 +355,12 @@ class VodPlayerViewModel @Inject constructor(
      * it ready, VantaView plays the torrent itself if that's on (Settings › Playback). With that off, an
      * [explicit] pick is downloaded on the debrid service, otherwise the next stream is tried.
      */
+    /** The stream playing was chosen by the viewer (not tried by VantaView): no 15-second skip. */
+    private var chosenNow = false
+
     private fun playIndex(index: Int, positionMs: Long, explicit: Boolean) {
         val s = _ui.value.streams.getOrNull(index) ?: return
+        chosenNow = explicit
         resolveJob?.cancel()
         _ui.update { it.copy(index = index, preparing = null) }
         // A torrent that was playing stops sharing when another stream takes over.
@@ -465,7 +469,7 @@ class VodPlayerViewModel @Inject constructor(
         // A link that hasn't started after 15 seconds is treated as broken (when VantaView picked it), instead of
         // waiting the network's full time-out before trying the next.
         val index = _ui.value.index
-        val picked = request?.chosen == true && index == request?.startIndex
+        val picked = chosenNow || (request?.chosen == true && index == request?.startIndex)
         startWatch?.cancel()
         if (!local && !picked) startWatch = viewModelScope.launch {
             delay(15_000)

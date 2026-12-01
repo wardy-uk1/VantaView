@@ -75,6 +75,7 @@ private const val NAME = "name:"
 /** Live TV › topic groups: a group id is "topic:<Topic>". */
 private const val TOPIC = "topic:"
 
+@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class, kotlinx.coroutines.FlowPreview::class)
 @HiltViewModel
 class LiveViewModel @Inject constructor(
     private val db: VantaDb,

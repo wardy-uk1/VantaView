@@ -152,6 +152,7 @@ fun PlayerMoreDialog(
 }
 
 /** A small box of technical details about what's playing, updated every second. */
+@androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)
 @Composable
 fun StreamInfoOverlay(player: ExoPlayer, url: String?, modifier: Modifier = Modifier) {
     var tick by remember { mutableLongStateOf(0L) }

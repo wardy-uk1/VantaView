@@ -400,7 +400,7 @@ private fun GuideRow(
     val rowH = if (wide) 60.dp else 56.dp
     val density = LocalDensity.current
     val progs by produceState(initialValue = emptyList<ProgrammeEntity>(), channel.id, dayStart, version) {
-        value = runCatching { load(channel) }.getOrDefault(emptyList())
+        this.value = runCatching { load(channel) }.getOrDefault(emptyList())
     }
     Row(Modifier.fillMaxWidth().height(rowH), verticalAlignment = Alignment.CenterVertically) {
         // Channel: tap to watch.

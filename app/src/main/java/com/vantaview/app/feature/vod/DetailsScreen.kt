@@ -85,8 +85,9 @@ fun DetailsScreen(
 
         // TVs and wide screens: a film's streams fill the side panel by themselves (as add-ons answer), as they
         // do again on coming back from the player.
-        LaunchedEffect(wide, meta != null, isSeries, ui.choice == null, ui.blocked) {
-            if (wide && meta != null && !isSeries && ui.choice == null && !ui.blocked) vm.showStreams(null)
+        // (Not while Play is looking for a stream: starting the panel then cancelled the play.)
+        LaunchedEffect(wide, meta != null, isSeries, ui.choice == null, ui.blocked, ui.finding == null) {
+            if (wide && meta != null && !isSeries && ui.choice == null && !ui.blocked && ui.finding == null) vm.showStreams(null)
         }
 
         val titleBlock: @Composable () -> Unit = {
@@ -318,6 +319,7 @@ fun DetailsScreen(
         }
     }
 
+    val wideNow = androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp >= 720
     episodeActions?.let { v ->
         EpisodeActionsDialog(
             v,
@@ -325,12 +327,12 @@ fun DetailsScreen(
             seasonWatched = watchedEps.let { vm.isSeasonWatched(v.season) },
             onWatched = { vm.setEpisodeWatched(v, it) },
             onSeasonWatched = { vm.setSeasonWatched(v.season, it) },
-            onChooseStream = { episodeActions = null; vm.play(v, true) },
+            // Wide screens: the episode's streams go in the side panel.
+            onChooseStream = { episodeActions = null; if (wideNow) vm.showStreams(v) else vm.play(v, true) },
             onDismiss = { episodeActions = null },
         )
     }
 
-    val wideNow = androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp >= 720
     ui.choice?.takeIf { !(it.inPanel && wideNow) }?.let { c ->
         StreamListDialog(
             title = listOfNotNull(c.title, c.subtitle).joinToString(" · "),

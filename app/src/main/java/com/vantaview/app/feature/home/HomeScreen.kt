@@ -7,10 +7,10 @@ import androidx.compose.foundation.background
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.material.icons.filled.List
 import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Icon
 import androidx.compose.foundation.clickable
@@ -553,7 +553,7 @@ private val tileLook = mapOf(
     "live" to Triple("Live TV", Icons.Filled.PlayArrow, listOf(Color(0xFF2F7BFF), Color(0xFF14E0E0))),
     "guide" to Triple("TV Guide", Icons.Filled.DateRange, listOf(Color(0xFF7B5CFF), Color(0xFF2F7BFF))),
     "movies" to Triple("Movies", Icons.Filled.Star, listOf(Color(0xFFFF5A14), Color(0xFFFFC81A))),
-    "series" to Triple("TV Series", Icons.Filled.List, listOf(Color(0xFF19E57A), Color(0xFF0F8C78))),
+    "series" to Triple("TV Series", Icons.AutoMirrored.Filled.List, listOf(Color(0xFF19E57A), Color(0xFF0F8C78))),
     "catchup" to Triple("Catch-up", Icons.Filled.Refresh, listOf(Color(0xFFE5197A), Color(0xFF8C2FFF))),
     "sportstv" to Triple("Sports TV", Icons.Filled.PlayArrow, listOf(Color(0xFF00A86B), Color(0xFF1E5BFF))),
 )
