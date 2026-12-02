@@ -290,7 +290,7 @@ private fun DetailsPanel(
     val open = glass || broadcast
     Column(
         if (open) Modifier.fillMaxWidth().padding(top = 4.dp, bottom = 10.dp)
-        else Modifier.fillMaxWidth().padding(bottom = 8.dp).clip(RoundedCornerShape(18.dp)).background(Vanta.Panel.copy(alpha = 0.75f)).padding(14.dp)
+        else Modifier.fillMaxWidth().padding(bottom = 8.dp).clip(RoundedCornerShape(12.dp)).background(Vanta.Surface).padding(12.dp)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             if (broadcast) {
@@ -381,8 +381,6 @@ private fun DetailsPanel(
     }
 }
 
-// Android's check misreads this produceState (it does set value): a known false alarm.
-@android.annotation.SuppressLint("ProduceStateDoesNotAssignValue")
 @Composable
 private fun GuideRow(
     channel: ChannelEntity,
@@ -401,7 +399,7 @@ private fun GuideRow(
 ) {
     val rowH = if (wide) 60.dp else 56.dp
     val density = LocalDensity.current
-    val progs by produceState(emptyList<ProgrammeEntity>(), channel.id, dayStart, version) {
+    val progs by produceState(initialValue = emptyList<ProgrammeEntity>(), channel.id, dayStart, version) {
         value = runCatching { load(channel) }.getOrDefault(emptyList())
     }
     Row(Modifier.fillMaxWidth().height(rowH), verticalAlignment = Alignment.CenterVertically) {
@@ -409,15 +407,10 @@ private fun GuideRow(
         com.vantaview.app.ui.FillCard(
             onClick = { onPlay(channel.id) },
             modifier = Modifier.width(chanW - 4.dp).fillMaxHeight(),
-            shape = RoundedCornerShape(12.dp),
             padding = PaddingValues(horizontal = 6.dp, vertical = 4.dp),
         ) { textColour, dimColour ->
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Box(
-                    Modifier.size(width = 44.dp, height = 30.dp).clip(RoundedCornerShape(8.dp))
-                        .background(androidx.compose.ui.graphics.Brush.verticalGradient(listOf(Vanta.SurfaceHigh, Vanta.Bg))),
-                    contentAlignment = Alignment.Center,
-                ) {
+                Box(Modifier.size(width = 40.dp, height = 28.dp).clip(RoundedCornerShape(5.dp)).background(Vanta.Bg), contentAlignment = Alignment.Center) {
                     if (channel.logo != null) AsyncImage(
                         model = channel.logo, contentDescription = null, contentScale = ContentScale.Fit,
                         modifier = Modifier.fillMaxSize().padding(2.dp),
@@ -459,7 +452,7 @@ private fun GuideRow(
                         .offset { IntOffset(x0.roundToInt(), 0) }
                         .width(w).fillMaxHeight()
                         .onFocusChanged { if (it.isFocused) { onPick(Picked(channel, p)); onFocusProgramme(p) } },
-                    shape = RoundedCornerShape(10.dp),
+                    shape = RoundedCornerShape(8.dp),
                     padding = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
                 ) { textColour, dimColour ->
                     Column {

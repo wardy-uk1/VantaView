@@ -32,7 +32,7 @@ data class NuvioData(
  */
 object NuvioImport {
     fun isNuvio(text: String): Boolean = runCatching {
-        val o = JSONObject(text.trim().removePrefix("\uFEFF"))
+        val o = JSONObject(text.trim().removePrefix("﻿"))
         o.optJSONObject("original") != null && (o.optString("app").contains("nuvio", true) || o.optJSONObject("original")!!.has("progress"))
     }.getOrDefault(false)
 
@@ -44,7 +44,7 @@ object NuvioImport {
     private fun poster(id: String) = if (id.startsWith("tt")) "https://images.metahub.space/poster/medium/$id/img" else null
 
     fun parse(text: String): NuvioData {
-        val o = JSONObject(text.trim().removePrefix("\uFEFF")).optJSONObject("original") ?: return NuvioData(emptyList(), emptyList(), emptyList())
+        val o = JSONObject(text.trim().removePrefix("﻿")).optJSONObject("original") ?: return NuvioData(emptyList(), emptyList(), emptyList())
         val library = list(o.optJSONArray("library"))
         val names = HashMap<String, String>()
         val posters = HashMap<String, String>()

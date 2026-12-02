@@ -63,7 +63,6 @@ class MainActivity : ComponentActivity() {
 
     /** The last key press or touch, for the screensaver. */
     private val lastInput = kotlinx.coroutines.flow.MutableStateFlow(System.currentTimeMillis())
-    @android.annotation.SuppressLint("RestrictedApi") // a false alarm from Android's checks: this is Activity's own key handling
     override fun dispatchKeyEvent(event: android.view.KeyEvent): Boolean { lastInput.value = System.currentTimeMillis(); return super.dispatchKeyEvent(event) }
     override fun dispatchTouchEvent(ev: android.view.MotionEvent): Boolean { lastInput.value = System.currentTimeMillis(); return super.dispatchTouchEvent(ev) }
     @Inject lateinit var library: com.vantaview.app.data.library.LibraryStore

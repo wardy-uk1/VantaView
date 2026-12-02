@@ -125,8 +125,6 @@ data class MetaPreview(
     val genres: List<String> = emptyList(),
     /** Playlist films and series: the country or language from the provider's group ("DE"). */
     val tag: String? = null,
-    /** The catalogue's short description, when it gives one (for the banner). */
-    val description: String? = null,
 )
 
 data class Video(
@@ -197,7 +195,6 @@ object AddonJson {
             year = o.optString("releaseInfo").ifBlank { o.optString("year") }.ifBlank { null },
             rating = o.optString("imdbRating").ifBlank { null },
             genres = strings(o.optJSONArray("genres")).ifEmpty { strings(o.optJSONArray("genre")) },
-            description = o.optString("description").ifBlank { null },
         )
     }
 

@@ -64,9 +64,7 @@ size() { adb shell wm size | tail -1 | grep -o '[0-9]*x[0-9]*'; }
 scroll() { s=$(size); w=${s%x*}; h=${s#*x}; adb shell input swipe $((w/2)) $((h*3/4)) $((w/2)) $((h/4)) 400; sleep 1; }
 # The on-screen keyboard (Search opens it) covers the menu button, so it's closed first.
 hidekb() { if adb shell dumpsys input_method | grep -q 'mInputShown=true'; then adb shell input keyevent KEYCODE_BACK; sleep 1; fi; }
-# Back out of a player (or anything else) until the page's menu button shows again, then open a page.
-tomenu() { for i in 1 2 3 4 5 6; do dump; grep -q 'content-desc="Menu"' $OUT/ui.xml && return; adb shell input keyevent KEYCODE_BACK; sleep 1.5; done; }
-menu() { hidekb; tomenu; tap_text "Menu"; sleep 1; tap_text "$1"; sleep 4; }
+menu() { hidekb; tap_text "Menu"; sleep 1; tap_text "$1"; sleep 4; }
 # Player controls on screen (a tap in the middle brings them back).
 controls() { dump; grep -q 'text="Size:' $OUT/ui.xml || { s=$(size); w=${s%x*}; h=${s#*x}; adb shell input tap $((w/2)) $((h/2)); sleep 1; }; }
 crashes() { adb logcat -d | grep -E "FATAL EXCEPTION|AndroidRuntime: |ANR in com.vantaview" > $OUT/crashes.txt || true; }
@@ -94,8 +92,6 @@ tap_text "United Kingdom"; sleep 1; tap_text "Save"; sleep 10; shot after-countr
 scroll; scroll; shot setup-tv-end; tap_text "Continue"; sleep 35; shot setup-connection
 scroll; tap_text "Continue"; sleep 3; shot setup-films
 tap_text "Add Cinemeta"; sleep 8; shot setup-films-added; scroll; tap_text "Continue"; sleep 4; shot home
-# Home asks once for a rough location (for the weather): say no, so it doesn't cover the pages.
-sleep 3; tap_text "Don't allow"; sleep 1; shot home-after-location
 scroll; shot home-scrolled
 # Add Cinemeta so Movies and TV Series have rows.
 menu "Sources"; shot sources; tap_text "Add-ons"; sleep 2; shot sources-addons; tap_text "Add Cinemeta"; sleep 8; shot sources-cinemeta
@@ -157,17 +153,15 @@ adb logcat -d -s PictureSize >> $OUT/picture-debug.txt
 # Back to 100% for the rest of the run.
 for i in 1 2 3 4; do press "$ZOOM_XY"; done
 rotate 0; key BACK; key BACK; sleep 2
-# Make sure the player has closed (it can take a couple more Backs after turning upright).
-for i in 1 2 3; do dump; grep -q 'text="Size:\|now playing' $OUT/ui.xml || break; key BACK; sleep 2; done
 # Movies: tiles, a tile's page, a film's details.
 menu "Movies"; shot movies
 # Press and hold a poster: the Watchlist / Watched pop-up.
 scroll; scroll; tap_re '★' hold 250; sleep 2; shot poster-actions; key BACK; sleep 1
 # A film's details, scrolled to the end (More like this goes last).
-menu "Movies"; tap_text "More info"; sleep 8; shot details; scroll; shot details-scrolled; scroll; scroll; shot details-end; key BACK; key BACK
+tap_re '★' tap 250; sleep 8; shot details; scroll; shot details-scrolled; scroll; scroll; shot details-end; key BACK; key BACK
 # Settings: the list, then every section.
 menu "Settings"; shot settings
-for sec in "Collections" "Playback" "Appearance" "Subtitles and audio" "Sources and storage" "Weather" "Backup and restore" "Parental control" "Updates" "Help and about"; do
+for sec in "Playback" "Appearance" "Subtitles and audio" "Sources and storage" "Weather" "Backup and restore" "Parental control" "Updates" "Help and about"; do
   menu "Settings"; tap_text "$sec"; sleep 2; shot "settings-$sec"; scroll; shot "settings-$sec-2"; scroll; shot "settings-$sec-3"
 done
 # Appearance looks: Tiles (light) and Spotlight, then back to VantaView.
@@ -177,10 +171,6 @@ menu "Settings"; tap_text "Appearance"; sleep 1; tap_text "VantaView"; sleep 2
 # On its side: Home, Live TV, Movies, Settings.
 rotate 1
 for page in "Home" "Live TV" "TV Guide" "Movies" "Settings"; do menu "$page"; shot "landscape-$page"; done
-# A film's page sideways: the artwork across the page and the streams panel on the right.
-menu "Movies"; tap_text "More info"; sleep 15; shot landscape-details; key BACK; sleep 1
-# A series' page sideways: the episodes in the panel.
-menu "TV Series"; tap_text "More info"; sleep 12; shot landscape-series; key BACK
 rotate 0
 # Language: switch this profile to German and look round, so untranslated text stands out.
 menu "Settings"; tap_text "Appearance"; sleep 1; for i in 1 2 3 4 5 6; do scroll; done; shot appearance-language; tap_text "Deutsch"; sleep 3; shot appearance-de

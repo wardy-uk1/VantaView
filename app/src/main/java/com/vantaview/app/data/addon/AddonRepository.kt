@@ -66,7 +66,6 @@ class AddonRepository @Inject constructor(
         session.current.flatMapLatest { db.providers().observeFor(it) }.map { list -> list.filter { it.kind == "STALKER" } }
 
     /** Playlists that can carry films and series (portals, M3U, Xtream); emits again after each refresh. */
-    @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
     fun observeVodSources(): Flow<List<com.vantaview.app.data.db.ProviderEntity>> =
         session.current.flatMapLatest { db.providers().observeFor(it) }.map { list -> list.filter { it.kind in setOf("STALKER", "M3U", "XTREAM") } }
 

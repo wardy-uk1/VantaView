@@ -131,7 +131,7 @@ class StalkerClient @Inject constructor(http: OkHttpClient, private val crypto: 
     private class AuthException : Exception("The portal refused this MAC address")
 
     private fun js(body: String): Any? {
-        val t = body.trim().removePrefix("\uFEFF").trim()
+        val t = body.trim().removePrefix("﻿").trim()
         if (!t.startsWith("{")) {
             if (t.contains("Authorization failed", true)) throw AuthException()
             throw IllegalStateException("The portal sent an answer the app could not read")

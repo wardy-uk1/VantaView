@@ -147,7 +147,6 @@ This file is ticked off in the same commit that finishes a feature.
 
 ## Built that wasn't on the original list
 
-- [x] New look for films and series: artwork across the page with the title's logo, a streams (or episodes) side panel on TVs and wide screens, a Featured banner with logos on Home and Movies, add-on rows on Home, a Catalogue filter, Collections (your own rows from several add-ons, Settings › Collections), and Live TV and the TV Guide restyled to match
 - [x] Stream picking for films and series: "When you press Play" (play the best stream, or show the list as add-ons answer), a 15-second start limit before trying the next stream, very big files tried last, another player app (VLC, MX Player…) for films and series, and a Subtitle timing button (+/−) in the player
 - [x] Live TV from a channel catalog (iptv-org's open database, downloaded when used): topic groups (Groups: topics), Order › Importance with your country order (Settings › Channels), and regional and +1 versions as one line
 - [x] Protected (ClearKey or Widevine) add-on streams, DASH included, read from the usual shapes add-ons use ("drm", "clearKeys", license_key); Sports TV also shows add-on rows of the "sports" and "events" types

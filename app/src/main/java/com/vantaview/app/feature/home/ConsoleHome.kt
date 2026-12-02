@@ -528,7 +528,7 @@ private fun CrossHome(d: Dash) {
     var sel by remember { mutableIntStateOf(0) }
     val step = 96.dp
     val shift by animateDpAsState(-(step * sel), label = "cross")
-    androidx.compose.foundation.layout.Box(Modifier.fillMaxSize()) {
+    BoxWithConstraints(Modifier.fillMaxSize()) {
         Text(
             SimpleDateFormat("d/M H:mm", Locale.UK).format(d.now), color = Color.White, fontSize = 15.sp,
             modifier = Modifier.align(Alignment.TopEnd).padding(horizontal = 32.dp, vertical = 18.dp),

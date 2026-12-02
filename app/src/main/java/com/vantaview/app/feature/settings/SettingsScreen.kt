@@ -155,7 +155,6 @@ fun SettingsScreen(onEditProfile: (Long) -> Unit = {}, vm: SettingsViewModel = h
             SettingsSection.WEATHER -> WeatherSection(vm)
             SettingsSection.TRAKT -> TraktSection()
             SettingsSection.STREMIO -> StremioSection()
-            SettingsSection.COLLECTIONS -> CollectionsSection()
             SettingsSection.BACKUP -> backupContent()
             SettingsSection.ABOUT -> HelpAbout()
             SettingsSection.PLAYBACK -> PlaybackSection(vm.playback)
