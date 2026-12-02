@@ -5,6 +5,10 @@
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <!-- Settings › Updates: install a downloaded VantaView update (Android asks the user first). -->
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+    <!-- Going back from a test build to the normal version: Android's "uninstall VantaView?" question. -->
+    <uses-permission android:name="android.permission.REQUEST_DELETE_PACKAGES" />
+    <!-- Only on Android 9 and older: saving settings to Downloads before going back to the normal version. -->
+    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="28" />
     <!-- Programme reminders when VantaView is closed (Android 13+ asks the user first). -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 

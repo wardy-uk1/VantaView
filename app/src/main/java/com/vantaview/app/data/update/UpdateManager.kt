@@ -132,13 +132,26 @@ class UpdateManager @Inject constructor(
 
     fun dismissNotice() { _notice.value = null }
 
+    /** This copy is a test build (from the test channel, not a normal release). */
+    val isTestBuild: Boolean get() = BuildConfig.VERSION_NAME.contains("-test")
+
+    private val _switchTo = kotlinx.coroutines.flow.MutableStateFlow<UpdateInfo?>(null)
+    /**
+     * Test builds switched off on a test build that's newer than the latest normal version: that version, which
+     * can only be installed after removing this one (see [SwitchToStable]).
+     */
+    val switchTo: kotlinx.coroutines.flow.StateFlow<UpdateInfo?> = _switchTo
+
     private suspend fun check(): UpdateInfo? = withContext(Dispatchers.IO) {
         _state.value = UpdateState.Checking
         try {
+            val stable = fetch("releases/latest", test = false)
             val candidates = buildList {
-                fetch("releases/latest", test = false)?.let(::add)
+                stable?.let(::add)
+                // Test builds only when switched on in Settings › Updates.
                 if (testBuilds) fetch("releases/tags/test-latest", test = true)?.let(::add)
             }
+            _switchTo.value = stable?.takeIf { !testBuilds && isTestBuild && !it.newer }?.info
             sp.edit().putLong("last_check", System.currentTimeMillis()).apply()
             val best = candidates.filter { it.newer }.maxByOrNull { it.order }
             _state.value = if (best == null) UpdateState.UpToDate(System.currentTimeMillis()) else UpdateState.Available(best.info)

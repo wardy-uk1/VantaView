@@ -32,6 +32,7 @@ import com.vantaview.app.data.update.UpdateState
 import com.vantaview.app.ui.FocusCard
 import com.vantaview.app.ui.GradientButton
 import com.vantaview.app.ui.Vanta
+import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -67,6 +68,8 @@ fun UpdatesSection(m: UpdateManager) {
     val card = (state as? UpdateState.Available)?.info?.let { it to null }
         ?: (state as? UpdateState.Downloading)?.let { it.info to it.percent }
     card?.let { (info, percent) -> UpdateCard(info, percent, m) }
+    // Test builds switched off on a test build newer than the normal version: the way back to it.
+    m.switchTo.collectAsState().value?.let { SwitchToStableCard(it) }
     (state as? UpdateState.NeedsPermission)?.let { s ->
         Section("Allow VantaView to install updates", alwaysOpen = true) {
             var noPage by remember { mutableStateOf(false) }
@@ -201,4 +204,73 @@ fun WhatsNewDialog(bullets: List<String>, onClose: () -> Unit, onTurnOff: (() ->
         confirmButton = { com.vantaview.app.ui.GradientButton("Got it", onClick = onClose) },
         dismissButton = onTurnOff?.let { off -> { androidx.compose.material3.TextButton(onClick = off) { Text("Don't show again") } } },
     )
+}
+
+/**
+ * Going back to the normal version from a newer test build. Android only installs an older version after the
+ * app is removed (which removes its settings), so the settings are saved to Downloads first.
+ */
+@Composable
+private fun SwitchToStableCard(info: UpdateInfo) {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
+    val backup = remember {
+        dagger.hilt.android.EntryPointAccessors.fromApplication(context.applicationContext, SwitchEntry::class.java).backup()
+    }
+    var saved by remember { mutableStateOf<String?>(null) }
+    var failed by remember { mutableStateOf(false) }
+    var password by remember { mutableStateOf("") }
+    fun save() = scope.launch {
+        val name = "VantaView-settings-" + backup.stamp() + ".vvbackup"
+        // With a password, playlist logins and debrid keys come along too (locked with it).
+        val text = runCatching { backup.build(password.ifEmpty { null }) }.getOrNull()
+        val ok = text != null && kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+            com.vantaview.app.data.update.SwitchToStable.saveToDownloads(context, name, text)
+        }
+        if (ok) { saved = name; failed = false } else failed = true
+    }
+    // Android 9 and older ask for permission to write to Downloads.
+    val ask = androidx.activity.compose.rememberLauncherForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.RequestPermission(),
+    ) { granted -> if (granted) save() else failed = true }
+
+    Section(com.vantaview.app.ui.tr("Go back to the normal version ({0})", info.name), alwaysOpen = true) {
+        Text(
+            "You're on a test build that's newer than the latest normal version. Android only installs an older " +
+                "version after the app is removed, which also removes its settings, so save them first.",
+            color = Vanta.TextDim, fontSize = 14.sp,
+        )
+        Text("1. Save your settings to Downloads", color = Vanta.Text, fontWeight = FontWeight.Bold)
+        com.vantaview.app.ui.OutlinedTextField(
+            value = password, onValueChange = { password = it }, singleLine = true,
+            label = { Text("Password (optional)") }, modifier = Modifier.fillMaxWidth(),
+            visualTransformation = androidx.compose.ui.text.input.PasswordVisualTransformation(),
+        )
+        Text("With a password, your playlist logins and debrid keys are saved too, locked with it. Without one, you'll type the logins in again.", color = Vanta.TextDim, fontSize = 13.sp)
+        GradientButton(if (saved == null) "Save my settings" else "Save again", onClick = {
+            if (android.os.Build.VERSION.SDK_INT < 29) ask.launch(android.Manifest.permission.WRITE_EXTERNAL_STORAGE) else save()
+        })
+        saved?.let { Text(com.vantaview.app.ui.tr("Saved to Downloads as {0}", it), color = Vanta.Cyan, fontSize = 14.sp) }
+        if (failed) Text("Your settings couldn't be saved to Downloads, so don't remove VantaView yet.", color = Vanta.Error, fontSize = 14.sp)
+        Text("2. Remove this test build", color = Vanta.Text, fontWeight = FontWeight.Bold)
+        FocusCard(onClick = { if (saved != null) com.vantaview.app.data.update.SwitchToStable.uninstall(context) }, selected = saved != null) {
+            Text(if (saved != null) "Remove VantaView" else "Save your settings first", color = if (saved != null) Vanta.Text else Vanta.TextDim)
+        }
+        Text("3. Install VantaView again", color = Vanta.Text, fontWeight = FontWeight.Bold)
+        Text(
+            com.vantaview.app.ui.tr("Use the usual link or Downloader code: it always gives the normal version. {0}", com.vantaview.app.data.update.SwitchToStable.LINK),
+            color = Vanta.TextDim, fontSize = 14.sp,
+        )
+        Text("4. Put your settings back", color = Vanta.Text, fontWeight = FontWeight.Bold)
+        Text(
+            "Open VantaView, go to Settings › Backup and restore › Restore from a file, and pick the settings file from Downloads (and type the password, if you set one).",
+            color = Vanta.TextDim, fontSize = 14.sp,
+        )
+    }
+}
+
+@dagger.hilt.EntryPoint
+@dagger.hilt.InstallIn(dagger.hilt.components.SingletonComponent::class)
+internal interface SwitchEntry {
+    fun backup(): com.vantaview.app.data.backup.BackupManager
 }
