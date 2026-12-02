@@ -294,9 +294,9 @@ class PlaybackSettings @Inject constructor(
         get() = sp.getBoolean("next_episode", true)
         set(v) { sp.edit().putBoolean("next_episode", v).apply() }
 
-    /** Play a title's trailer on its details page after 20 seconds. */
+    /** Play a title's trailer on its details page after 20 seconds (off unless switched on in Settings › Playback). */
     var autoTrailers: Boolean
-        get() = sp.getBoolean("auto_trailers", true)
+        get() = sp.getBoolean("auto_trailers", false)
         set(v) { sp.edit().putBoolean("auto_trailers", v).apply() }
 
     /** Trailers start with sound (otherwise muted until you unmute). */
