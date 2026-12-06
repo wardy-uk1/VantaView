@@ -199,6 +199,8 @@ class DetailsViewModel @Inject constructor(
     fun closeStreams() { findJob?.cancel(); _ui.update { it.copy(choice = null) } }
 
     fun play(video: Video?, choose: Boolean, inPanel: Boolean = false) {
+        // TEMPORARY (TV check): who asked to play.
+        android.util.Log.w("VantaDebug", "play video=${video?.id} choose=$choose inPanel=$inPanel autoplay=$autoplay", Throwable())
         if (_ui.value.blocked) return
         // The side panel already has this film's or episode's streams: play the best of them straight away.
         val ready = _ui.value.choice

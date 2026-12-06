@@ -130,6 +130,16 @@ dump; grep -o 'text="[^"]*now. This device has[^"]*"' $OUT/ui.xml | tee -a $OUT/
 mem "settings"
 # Back twice on Home leaves the app.
 home; key BACK; sleep 1; shot back-once; key BACK; sleep 2; shot back-twice
+echo "---- remote: opening a series must not start playing it ----"
+home; tap_text "Sources"; sleep 3; tap_text "Add-ons"; sleep 2; tap_text "Add Cinemeta"; sleep 10; shot series-cinemeta
+home; tap_text "TV Series"; sleep 10; shot series-page
+# Into the page with the remote, down to the first row of posters, then OK on one.
+key DPAD_RIGHT; sleep 1
+for i in 1 2 3 4 5 6; do key DPAD_DOWN; sleep 0.5; done; shot series-poster-focused
+key DPAD_CENTER; sleep 8; shot series-opened
+dump; if grep -q 'text="Subtitles\|text="Audio' $OUT/ui.xml; then echo "SERIES OPEN PLAYED: yes" | tee $OUT/series-autoplay.txt; else echo "SERIES OPEN PLAYED: no" | tee $OUT/series-autoplay.txt; fi
+adb logcat -d -s VantaDebug > $OUT/vantadebug.txt || true
+key BACK; sleep 2; key BACK; sleep 2
 crashes
 adb logcat -d -t 2000 > $OUT/logcat.txt
 echo "---- crashes ----"; cat $OUT/crashes.txt
