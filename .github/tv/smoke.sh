@@ -131,11 +131,27 @@ mem "settings"
 # Back twice on Home leaves the app.
 home; key BACK; sleep 1; shot back-once; key BACK; sleep 2; shot back-twice
 echo "---- remote: opening a series must not start playing it ----"
-home; tap_text "Sources"; sleep 3; tap_text "Add-ons"; sleep 2; tap_text "Add Cinemeta"; sleep 10; shot series-cinemeta
-home; tap_text "TV Series"; sleep 10; shot series-page
-# Into the page with the remote, down to the first row of posters, then OK on one.
+home; tap_text "Sources"; sleep 3; tap_text "Add-ons"; sleep 2
+tap_text "Add-on install link"; adb shell input text "https://v3-cinemeta.strem.io/manifest.json"; key BACK; sleep 1
+tap_text "Install add-on"; sleep 12; shot series-cinemeta
+home; tap_text "TV Series"; sleep 12; shot series-page
+# Into the page with the remote, down until a poster has focus (tall and narrow), then OK on it.
 key DPAD_RIGHT; sleep 1
-for i in 1 2 3 4 5 6; do key DPAD_DOWN; sleep 0.5; done; shot series-poster-focused
+for i in $(seq 1 14); do
+  key DPAD_DOWN; sleep 0.8; dump
+  if python3 - <<'PY'
+import re,sys
+x=open('tv-out/ui.xml',encoding='utf-8',errors='ignore').read()
+for m in re.finditer(r'<node [^>]*focused="true"[^>]*>',x):
+    b=re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"',m.group(0))
+    if b:
+        x1,y1,x2,y2=map(int,b.groups())
+        if (y2-y1) > 1.3*(x2-x1) and (y2-y1) > 150: sys.exit(0)
+sys.exit(1)
+PY
+  then echo "poster focused after $i downs"; break; fi
+done
+shot series-poster-focused
 key DPAD_CENTER; sleep 8; shot series-opened
 dump; if grep -q 'text="Subtitles\|text="Audio' $OUT/ui.xml; then echo "SERIES OPEN PLAYED: yes" | tee $OUT/series-autoplay.txt; else echo "SERIES OPEN PLAYED: no" | tee $OUT/series-autoplay.txt; fi
 adb logcat -d -s VantaDebug > $OUT/vantadebug.txt || true
