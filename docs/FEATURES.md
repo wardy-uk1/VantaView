@@ -147,6 +147,7 @@ This file is ticked off in the same commit that finishes a feature.
 
 ## Built that wasn't on the original list
 
+- [x] Santa picture-in-picture: phones and tablets shrink the Santa Tracker into a floating window (button, or Home); every device can show a small Santa map in a corner of the live TV player (🎅 Santa button, 1 to 26 December)
 - [x] Christmas, 1 to 26 December: snow behind the pages (switch in Settings › Appearance; off in low-memory mode), a countdown on Home (the Santa Tracker on Christmas Eve), Christmas films and series rows on Home, Movies and TV Series, and a Christmas group in Live TV (channels and radio with Christmas in their name)
 - [x] Santa Tracker (Live TV, 1 to 26 December): VantaView's own map of Santa's Christmas Eve flight (timed to NORAD Tracks Santa's published timetable: take-off about 4 a.m. Eastern, each place between 9 p.m. and midnight, east to west), with his position, next stop, presents delivered, distance, day and night on the map, Follow Santa zoom, and when he reaches you
 - [x] Stream picking for films and series: "When you press Play" (play the best stream, or show the list as add-ons answer), a 15-second start limit before trying the next stream, very big files tried last, another player app (VLC, MX Player…) for films and series, and a Subtitle timing button (+/−) in the player

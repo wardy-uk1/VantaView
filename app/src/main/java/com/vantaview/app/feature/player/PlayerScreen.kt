@@ -372,6 +372,16 @@ private fun VideoArea(
                     )
                 }
         )
+        // The Santa map in the corner (the 🎅 Santa button), clear of the controls along the bottom.
+        if (com.vantaview.app.feature.santa.SantaPip.corner && !PlayerPip.inPip && remember { com.vantaview.app.data.santa.SantaRoute.inSeason() }) {
+            Box(Modifier.fillMaxSize()) {
+                com.vantaview.app.feature.santa.SantaMini(
+                    Modifier.align(Alignment.TopEnd)
+                        .padding(top = if (overlay) (if (compact) 96.dp else 84.dp) else 16.dp, end = 16.dp)
+                        .size(if (isTv) 340.dp else if (compact) 180.dp else 240.dp, if (isTv) 190.dp else if (compact) 100.dp else 135.dp),
+                )
+            }
+        }
         if (locked) {
             Box(Modifier.fillMaxSize().pointerInput(Unit) { detectTapGestures { showUnlock = true } }) {
                 if (showUnlock) FocusCard(onClick = { locked = false; showUnlock = false }, modifier = Modifier.align(Alignment.Center)) {
@@ -421,6 +431,11 @@ private fun VideoArea(
                             FocusCard(onClick = vm::goLive) { Text("● Go live", color = Vanta.Error, fontSize = if (compact) 13.sp else 15.sp, maxLines = 1) }
                         }
                         if (vm.hasLastChannel) FocusCard(onClick = vm::lastChannel) { Text("↺ Last", color = Vanta.Text, fontSize = if (compact) 13.sp else 15.sp, maxLines = 1) }
+                        // 1 to 26 December: a small Santa map in the corner while you watch.
+                        if (remember { com.vantaview.app.data.santa.SantaRoute.inSeason() }) FocusCard(
+                            onClick = { com.vantaview.app.feature.santa.SantaPip.corner = !com.vantaview.app.feature.santa.SantaPip.corner },
+                            selected = com.vantaview.app.feature.santa.SantaPip.corner,
+                        ) { Text("🎅 Santa", color = Vanta.Text, fontSize = if (compact) 13.sp else 15.sp, maxLines = 1) }
                         FocusCard(onClick = { moreOpen = true }) { Text("⋯ More", color = Vanta.Text, fontSize = if (compact) 13.sp else 15.sp, maxLines = 1) }
                         if (!isTv) {
                             val activity = LocalContext.current as? Activity

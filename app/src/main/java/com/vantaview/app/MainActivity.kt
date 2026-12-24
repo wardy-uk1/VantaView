@@ -91,7 +91,7 @@ class MainActivity : ComponentActivity() {
     override fun onUserLeaveHint() {
         super.onUserLeaveHint()
         com.vantaview.app.feature.player.PlayerPip.enabled = playbackSettings.pip
-        if (com.vantaview.app.feature.player.PlayerPip.playing) com.vantaview.app.feature.player.PlayerPip.enter(this)
+        if (com.vantaview.app.feature.player.PlayerPip.playing || com.vantaview.app.feature.santa.SantaPip.screen) com.vantaview.app.feature.player.PlayerPip.enter(this)
     }
 
     override fun onPictureInPictureModeChanged(isInPictureInPictureMode: Boolean, newConfig: android.content.res.Configuration) {
@@ -218,7 +218,7 @@ private fun AppNav(
         // Choosing the page you're already on starts it over (Settings goes back to its list) instead of navigating.
         onSelect = { if (it == section && route != "catchup") com.vantaview.app.ui.Reselect.events.tryEmit(it) else nav.goTo(it.route) },
         onProfiles = { nav.navigate("profiles") },
-        edgeToEdge = route?.let { it.startsWith("player") || it == "vod" } == true,
+        edgeToEdge = route?.let { it.startsWith("player") || it == "vod" || (it == "santa" && com.vantaview.app.feature.player.PlayerPip.inPip) } == true,
     ) {
         NavHost(navController = nav, startDestination = startRoute) {
             composable("terms") {
