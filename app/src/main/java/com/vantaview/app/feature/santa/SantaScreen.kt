@@ -132,7 +132,7 @@ fun SantaScreen(onBack: () -> Unit) {
                 youArrival(now, times)?.let { Fact("Reaching you", it.first, sub = it.second) }
             }
             Text(
-                "Just for fun: this is VantaView's own guess at Santa's route. He reaches each place around midnight, so he starts in the Pacific and travels west round the world. Map: Natural Earth.",
+                "Just for fun: VantaView's own Santa route, timed to NORAD Tracks Santa's published timetable. He takes off at about 4 a.m. Eastern time and visits each place between 9 p.m. and midnight, starting in the Pacific and travelling west round the world. Map: Natural Earth.",
                 color = Vanta.TextDim, fontSize = 12.sp, modifier = Modifier.widthIn(max = 760.dp),
             )
         }
@@ -179,15 +179,16 @@ private fun span(ms: Long): String {
     }
 }
 
-/** When Santa reaches where this device is: around midnight here. Null once he's been. */
+/** When Santa reaches where this device is: between 9 p.m. and midnight here (NORAD's timetable). Null once he's been. */
 private fun youArrival(now: Long, times: List<Pair<SantaRoute.Stop, Long>>): Pair<String, String>? {
     val zone = ZoneId.systemDefault()
     val year = LocalDate.now(zone).year
     val midnight = LocalDate.of(year, 12, 25).atStartOfDay(zone).toInstant().toEpochMilli()
-    val left = midnight - now
+    val nine = midnight - 3 * 3_600_000L
     return when {
-        left > 0 -> tr("Around midnight") to tr("in {0}. Time for bed soon!", span(left))
-        left > -2 * 3_600_000 -> tr("He's been!") to tr("Have you been good?")
+        now < nine -> tr("Between 9 p.m. and midnight") to tr("in {0}. Time for bed soon!", span(nine - now))
+        now < midnight -> tr("Any time now!") to tr("He only comes when you're asleep.")
+        now < midnight + 2 * 3_600_000 -> tr("He's been!") to tr("Have you been good?")
         else -> null
     }
 }

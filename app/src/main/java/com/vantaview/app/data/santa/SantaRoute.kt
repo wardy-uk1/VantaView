@@ -43,6 +43,11 @@ object SantaRoute {
     const val ALL_PRESENTS = 2_400_000_000L
     /** How long he stays at each stop, delivering. */
     private const val STAY_MS = 90_000L
+    private const val HOUR = 3_600_000L
+    /** The flight from the North Pole to the first stop. */
+    private const val FIRST_STOP_AFTER = 30 * 60_000L
+    /** The shortest time spent on one time zone (the early ones, squeezed in after take-off). */
+    private const val MIN_ZONE_MS = 20 * 60_000L
     private const val HOME_FLIGHT_MS = 60 * 60_000L
 
     val stops: List<Stop> = listOf(
@@ -209,16 +214,22 @@ object SantaRoute {
     )
 
     /**
-     * When Santa reaches each stop on Christmas Eve of [year] (UTC ms): midnight there, spread across the hour
-     * so places sharing a time zone get visited east to west.
+     * When Santa reaches each stop on Christmas Eve of [year] (UTC ms). This follows the timetable NORAD Tracks
+     * Santa gives out each year (none of its data): take-off around 4 a.m. Eastern (09:00 UTC), and each place
+     * visited between 9 p.m. and midnight local time (here mostly 10 to 11 p.m.), home by Christmas morning.
+     * The first time zones (where 9 p.m. comes before take-off) are visited one after another straight after it.
      */
     fun times(year: Int): List<Pair<Stop, Long>> {
         val midnight = ZonedDateTime.of(LocalDate.of(year, 12, 25).atStartOfDay(), ZoneOffset.UTC).toInstant().toEpochMilli()
         // Time zones in order (east first); inside each, the nearest next place each time, starting from the one
         // nearest where he was, so the sleigh doesn't zigzag across the zone.
         var here: Stop? = null
+        var free = midnight - 15 * HOUR + FIRST_STOP_AFTER // 09:00 UTC on the 24th, plus the flight to the first stop
         return stops.groupBy { it.offset }.toSortedMap(compareByDescending { it }).flatMap { (offset, group) ->
-            val base = midnight - (offset * 3_600_000).roundToLong() - 25 * 60_000L
+            val nine = midnight - (offset * HOUR).roundToLong() - 3 * HOUR
+            val base = maxOf(nine, free)
+            val window = maxOf(nine + 2 * HOUR - base, MIN_ZONE_MS)
+            free = base + window + 60_000L
             val left = group.toMutableList()
             val order = mutableListOf<Stop>()
             var at = here ?: group.maxBy { eastness(it.lon, offset) }
@@ -227,7 +238,7 @@ object SantaRoute {
                 order += n; left -= n; at = n
             }
             here = order.last()
-            order.mapIndexed { i, s -> s to base + (50 * 60_000L * i) / order.size }
+            order.mapIndexed { i, s -> s to base + (window * i) / order.size }
         }.sortedBy { it.second }
     }
 
@@ -251,8 +262,8 @@ object SantaRoute {
         val dists = DoubleArray(total).also { d ->
             for (i in 1 until total) d[i] = d[i - 1] + km(t[i - 1].first, t[i].first)
         }
-        // Take-off: an hour before the first stop.
-        val takeOff = first.second - 60 * 60_000L
+        // Take-off: 09:00 UTC (about 4 a.m. Eastern, as NORAD's tracking starts).
+        val takeOff = first.second - FIRST_STOP_AFTER
         when {
             nowMs < takeOff -> return Position(POLE_LAT, POLE_LON, Phase.PREPARING, null, first.first, takeOff - nowMs, 0, 0.0, 0, total)
             nowMs < first.second -> {

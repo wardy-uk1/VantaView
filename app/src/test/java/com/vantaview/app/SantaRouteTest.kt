@@ -15,17 +15,22 @@ class SantaRouteTest {
         val t = SantaRoute.times(year)
         assertEquals("Kiritimati", t.first().first.city)
         assertEquals(-11.0, t.last().first.offset, 0.0)
-        // Midnight on Kiritimati (UTC+14) is 10:00 UTC on the 24th; the stops in a zone share that hour.
-        assertTrue(t.first().second in at("2026-12-24T09:30:00Z")..at("2026-12-24T10:30:00Z"))
-        // London (UTC+0) around midnight UTC.
+        // NORAD's timetable: take-off at 09:00 UTC, first stop half an hour later.
+        assertEquals(at("2026-12-24T09:30:00Z"), t.first().second)
+        // London (UTC+0) between 9 and 11 p.m.
         val london = t.first { it.first.city == "London" }.second
-        assertTrue(london in at("2026-12-24T23:30:00Z")..at("2026-12-25T00:30:00Z"))
+        assertTrue(london in at("2026-12-24T21:00:00Z")..at("2026-12-24T23:00:00Z"))
+        // New York (UTC-5) between 9 and 11 p.m. local, and the last stop well before midday UTC on the 25th.
+        val ny = t.first { it.first.city == "New York" }.second
+        assertTrue(ny in at("2026-12-25T02:00:00Z")..at("2026-12-25T04:00:00Z"))
+        assertTrue(t.last().second < at("2026-12-25T10:00:00Z"))
         // In time order, with no two at the same moment out of order.
         assertEquals(t.map { it.second }, t.map { it.second }.sorted())
     }
 
     @Test fun phasesThroughTheNight() {
-        assertEquals(SantaRoute.Phase.PREPARING, SantaRoute.position(at("2026-12-24T06:00:00Z"), year).phase)
+        assertEquals(SantaRoute.Phase.PREPARING, SantaRoute.position(at("2026-12-24T08:59:00Z"), year).phase)
+        assertEquals(SantaRoute.Phase.FLYING, SantaRoute.position(at("2026-12-24T09:10:00Z"), year).phase)
         val mid = SantaRoute.position(at("2026-12-24T23:59:00Z"), year)
         assertTrue(mid.phase == SantaRoute.Phase.FLYING || mid.phase == SantaRoute.Phase.DELIVERING)
         assertTrue(mid.presents in 1 until SantaRoute.ALL_PRESENTS)
