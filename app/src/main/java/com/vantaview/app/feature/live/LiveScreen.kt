@@ -93,6 +93,7 @@ fun LiveScreen(
     onAddPlaylist: () -> Unit,
     onAddAddon: () -> Unit,
     onCatchUpPage: () -> Unit = {},
+    onSanta: () -> Unit = {},
     vm: LiveViewModel = hiltViewModel(),
 ) {
     val providers by vm.providers.collectAsStateWithLifecycle()
@@ -165,6 +166,8 @@ fun LiveScreen(
                 onRefresh = vm::refresh,
                 onCatchUp = onCatchUpPage,
             )
+            // 1 to 26 December: the Santa Tracker, above the channels.
+            com.vantaview.app.feature.santa.SantaCard(onOpen = onSanta, modifier = Modifier.padding(top = 10.dp))
             if (providers.isEmpty()) {
                 Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(16.dp)) {

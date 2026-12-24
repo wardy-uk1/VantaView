@@ -159,6 +159,8 @@ for i in 1 2 3 4; do press "$ZOOM_XY"; done
 rotate 0; key BACK; key BACK; sleep 2
 # Make sure the player has closed (it can take a couple more Backs after turning upright).
 for i in 1 2 3; do dump; grep -q 'text="Size:\|now playing' $OUT/ui.xml || break; key BACK; sleep 2; done
+# Santa Tracker (1 to 26 December).
+menu "Live TV"; tap_text "Santa Tracker"; sleep 5; shot santa-map; scroll; shot santa-facts; key BACK; sleep 2
 # Movies: tiles, a tile's page, a film's details.
 menu "Movies"; shot movies
 # Press and hold a poster: the Watchlist / Watched pop-up.

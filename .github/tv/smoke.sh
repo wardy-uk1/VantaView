@@ -130,6 +130,11 @@ dump; grep -o 'text="[^"]*now. This device has[^"]*"' $OUT/ui.xml | tee -a $OUT/
 mem "settings"
 # Back twice on Home leaves the app.
 home; key BACK; sleep 1; shot back-once; key BACK; sleep 2; shot back-twice
+echo "---- Santa Tracker (1 to 26 December) ----"
+home; tap_text "Live TV"; sleep 4; shot santa-card
+tap_text "Santa Tracker"; sleep 5; shot santa-map
+tap_text "Follow Santa"; sleep 3; shot santa-follow
+key BACK; sleep 2
 echo "---- remote: opening a series must not start playing it ----"
 home; tap_text "Sources"; sleep 3; tap_text "Add-ons"; sleep 2
 tap_text "Add-on install link"; adb shell input text "https://v3-cinemeta.strem.io/manifest.json"; key BACK; sleep 1
