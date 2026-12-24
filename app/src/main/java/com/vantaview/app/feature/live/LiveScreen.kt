@@ -235,6 +235,7 @@ fun LiveScreen(
                     ) {
                         item { FilterChip("All channels", filter == Filter.All, Modifier.fillMaxWidth()) { vm.filter.value = Filter.All } }
                         item { FilterChip("★ Favourites", filter == Filter.Favourites, Modifier.fillMaxWidth()) { vm.filter.value = Filter.Favourites } }
+                        if (com.vantaview.app.data.christmas.Christmas.inSeason()) item { FilterChip("🎄 Christmas", filter == Filter.Christmas, Modifier.fillMaxWidth()) { vm.filter.value = Filter.Christmas } }
                         if (radioCount > 0) item { FilterChip("📻 Radio", filter == Filter.Radio, Modifier.fillMaxWidth()) { vm.filter.value = Filter.Radio } }
                         items(categories, key = { it.id }) { c ->
                             FilterChip(c.name, filter == Filter.Category(c.remoteId), Modifier.fillMaxWidth()) {
@@ -460,6 +461,7 @@ internal fun CategoryRow(categories: List<CategoryEntity>, filter: Filter, radio
     LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         item { FilterChip("All", filter == Filter.All) { onSelect(Filter.All) } }
         item { FilterChip("★ Favourites", filter == Filter.Favourites) { onSelect(Filter.Favourites) } }
+        if (com.vantaview.app.data.christmas.Christmas.inSeason()) item { FilterChip("🎄 Christmas", filter == Filter.Christmas) { onSelect(Filter.Christmas) } }
         if (radio) item { FilterChip("📻 Radio", filter == Filter.Radio) { onSelect(Filter.Radio) } }
         items(categories, key = { it.id }) { c ->
             FilterChip(c.name, filter == Filter.Category(c.remoteId)) { onSelect(Filter.Category(c.remoteId)) }
@@ -498,6 +500,7 @@ private fun ChannelList(
                 when {
                     query.isNotBlank() -> "No channels match \"$query\"."
                     filter is Filter.Favourites -> "No favourites yet. Press the star on a channel to add it."
+                    filter is Filter.Christmas -> "No channels or radio stations with Christmas in their name in this playlist."
                     else -> "No channels here yet."
                 },
                 color = Vanta.TextDim,

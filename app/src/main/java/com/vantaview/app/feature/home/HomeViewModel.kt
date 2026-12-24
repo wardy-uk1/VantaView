@@ -98,6 +98,21 @@ class HomeViewModel @Inject constructor(
 
     val profile: StateFlow<ProfileEntity?> = profiles.observeCurrent().stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
+    /** 1 to 26 December: Christmas films and series from your add-ons (not on Kids profiles). */
+    @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
+    val christmas: StateFlow<List<com.vantaview.app.data.addon.MetaPreview>> =
+        kotlinx.coroutines.flow.combine(addons.observe(), profile) { _, p -> p?.isKids == true }
+            .mapLatest { kids ->
+                if (kids || !com.vantaview.app.data.christmas.Christmas.inSeason()) emptyList()
+                else {
+                    val films = runCatching { addons.search("movie", "Christmas") }.getOrDefault(emptyList())
+                    val series = runCatching { addons.search("series", "Christmas") }.getOrDefault(emptyList())
+                    (0 until maxOf(films.size, series.size)).flatMap { i -> listOfNotNull(films.getOrNull(i), series.getOrNull(i)) }
+                        .distinctBy { it.type + it.id }.take(40)
+                }
+            }
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+
     private val providerIds = providers.observe().stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
 
     val favourites: StateFlow<List<ChannelEntity>> = providerIds

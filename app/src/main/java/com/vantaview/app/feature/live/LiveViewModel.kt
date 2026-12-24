@@ -41,6 +41,8 @@ sealed interface Filter {
     data object Favourites : Filter
     /** Radio stations (kept out of All and the categories). */
     data object Radio : Filter
+    /** 1 to 26 December: channels and radio stations whose names say Christmas. */
+    data object Christmas : Filter
     data class Category(val remoteId: String) : Filter
 }
 
@@ -288,13 +290,17 @@ class LiveViewModel @Inject constructor(
                 // A topic group is picked from all the channels below, not by a provider group.
                 val cat = (f as? Filter.Category)?.remoteId?.takeIf { !it.startsWith(TOPIC) }
                 val radio = if (f is Filter.Radio) 1 else 0
-                when {
+                fun source(radio: Int) = when {
                     ids != null -> db.content().observeChannelsAll(ids, cat?.removePrefix(NAME), q, fav, radio)
                     id == null -> flowOf(emptyList<ChannelRow>())
                     pick == null || sc == null -> db.content().observeChannels(id, cat, q, fav, radio)
                     // Only channels from the chosen countries.
                     else -> db.content().observeChannelsIn(id, cat, pick.toList(), q, fav, radio)
                 }
+                // Christmas: TV channels and radio stations together, by name.
+                if (f is Filter.Christmas) combine(source(0), source(1)) { tv, r ->
+                    (tv + r).filter { com.vantaview.app.data.christmas.Christmas.isChristmassy(it.channel.name) }
+                } else source(radio)
             }
             .let { rows ->
                 combine(rows, sort, filter, groupNames, com.vantaview.app.data.catalog.ChannelCatalog.version) { list, so, f, names, _ ->
