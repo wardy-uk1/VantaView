@@ -214,11 +214,20 @@ object SantaRoute {
      */
     fun times(year: Int): List<Pair<Stop, Long>> {
         val midnight = ZonedDateTime.of(LocalDate.of(year, 12, 25).atStartOfDay(), ZoneOffset.UTC).toInstant().toEpochMilli()
-        return stops.groupBy { it.offset }.flatMap { (offset, group) ->
+        // Time zones in order (east first); inside each, the nearest next place each time, starting from the one
+        // nearest where he was, so the sleigh doesn't zigzag across the zone.
+        var here: Stop? = null
+        return stops.groupBy { it.offset }.toSortedMap(compareByDescending { it }).flatMap { (offset, group) ->
             val base = midnight - (offset * 3_600_000).roundToLong() - 25 * 60_000L
-            // East to west inside the zone (taking the date line into account at the start of the night).
-            val sorted = group.sortedByDescending { eastness(it.lon, offset) }
-            sorted.mapIndexed { i, s -> s to base + (50 * 60_000L * i) / sorted.size }
+            val left = group.toMutableList()
+            val order = mutableListOf<Stop>()
+            var at = here ?: group.maxBy { eastness(it.lon, offset) }
+            while (left.isNotEmpty()) {
+                val n = left.minBy { km(at, it) }
+                order += n; left -= n; at = n
+            }
+            here = order.last()
+            order.mapIndexed { i, s -> s to base + (50 * 60_000L * i) / order.size }
         }.sortedBy { it.second }
     }
 

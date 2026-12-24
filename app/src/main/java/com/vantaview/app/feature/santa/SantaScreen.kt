@@ -258,7 +258,6 @@ private fun WorldMap(land: List<FloatArray>, times: List<Pair<SantaRoute.Stop, L
             // The route: where he's been (gold) and where he's going (faint).
             val done = times.filter { it.second <= now }
             shifts.forEach { shift ->
-                routeLine(times.map { it.first }, ::toScreen, shift, Color(0x33FFFFFF), 1.dp.toPx(), dashed = true)
                 routeLine(done.map { it.first }, ::toScreen, shift, Color(0xFFFFC94D), 2.dp.toPx(), dashed = false)
                 times.forEach { (s, at) ->
                     val o = toScreen(s.lat, s.lon, shift)
