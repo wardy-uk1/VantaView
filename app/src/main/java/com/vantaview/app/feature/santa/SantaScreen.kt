@@ -79,7 +79,6 @@ private object Land {
 }
 
 /** Live TV › Santa Tracker: where Santa is on his Christmas Eve flight, on a map of the world. */
-@OptIn(ExperimentalLayoutApi::class)
 /** Santa in a small window: Android's picture-in-picture (phones), or a corner of the live TV player. */
 object SantaPip {
     /** The Santa Tracker page is showing, so leaving the app should shrink it into picture-in-picture. */
@@ -88,6 +87,7 @@ object SantaPip {
     var corner by mutableStateOf(false)
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun SantaScreen(onBack: () -> Unit) {
     val context = LocalContext.current
