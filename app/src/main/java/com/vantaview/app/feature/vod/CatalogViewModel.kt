@@ -81,6 +81,8 @@ data class CatalogUi(
     val traktRows: List<com.vantaview.app.data.trakt.TraktRow> = emptyList(),
     /** Your collections with titles of this type (Settings › Collections). */
     val collectionRows: List<Pair<com.vantaview.app.data.collections.Collection, List<MetaPreview>>> = emptyList(),
+    /** 1 to 26 December: Christmas films (or series) from the add-ons. */
+    val christmas: List<MetaPreview> = emptyList(),
 )
 
 @OptIn(FlowPreview::class)
@@ -122,6 +124,13 @@ class CatalogViewModel @Inject constructor(
     private var searchJob: Job? = null
 
     init {
+        // 1 to 26 December: a Christmas row (not on Kids profiles).
+        viewModelScope.launch {
+            if (!com.vantaview.app.data.christmas.Christmas.inSeason() || type == AddonRepository.TV) return@launch
+            if (runCatching { profiles.isKids() }.getOrDefault(false)) return@launch
+            val found = runCatching { repo.search(type, "Christmas") }.getOrDefault(emptyList()).distinctBy { it.id }.take(40)
+            _ui.update { it.copy(christmas = found) }
+        }
         viewModelScope.launch {
             // Playlists are watched too, so their films and series appear as soon as a refresh finishes.
             kotlinx.coroutines.flow.combine(repo.observe(), repo.observeVodSources(), profiles.observeCurrent()) { a, sources, p ->

@@ -173,6 +173,9 @@ fun HomeScreen(
                 },
             )
 
+            // 1 to 25 December: sleeps until Christmas, the Santa Tracker on Christmas Eve, Merry Christmas on the day.
+            com.vantaview.app.feature.christmas.ChristmasCard(onSanta = { onSection("santa") })
+
             // The banner: popular films and series from your add-ons, with their artwork and logo.
             if (featured.isNotEmpty()) com.vantaview.app.feature.vod.HeroBanner(
                 "Featured", featured, null, if (wide) 300.dp else 250.dp,
@@ -228,6 +231,17 @@ fun HomeScreen(
                         ContinueCard(c, Modifier.width(if (wide) 256.dp else 200.dp)) {
                             onOpenTitle(c.entry.type, c.entry.metaId, c.entry.title, c.entry.poster, c.playVideoId?.let { v -> if (c.entry.type == "movie") "movie" else v })
                         }
+                    }
+                }
+            }
+
+            // 1 to 26 December: Christmas films and series from your add-ons.
+            val xmas by vm.christmas.collectAsStateWithLifecycle()
+            if (xmas.isNotEmpty()) {
+                com.vantaview.app.ui.SectionTitle("🎄 Christmas films and series")
+                LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    items(xmas, key = { "xmas-" + it.type + it.id }) { m ->
+                        com.vantaview.app.feature.vod.PosterCard(m, onClick = { onOpenTitle(m.type, m.id, m.name, m.poster, null) })
                     }
                 }
             }

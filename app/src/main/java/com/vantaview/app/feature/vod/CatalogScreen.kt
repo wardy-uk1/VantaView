@@ -213,6 +213,16 @@ fun CatalogScreen(
                         }
                     }
                 }
+                // 1 to 26 December.
+                if (ui.christmas.isNotEmpty() && !filter.any) item(key = "christmas") {
+                    Column {
+                        com.vantaview.app.ui.SectionTitle(if (vm.type == "series") "🎄 Christmas specials and series" else "🎄 Christmas films")
+                        Spacer(Modifier.height(8.dp))
+                        LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                            items(ui.christmas, key = { it.id }) { PosterCard(it, onClick = { onOpen(it) }, onFocused = if (wide) ({ m -> focused = m }) else null) }
+                        }
+                    }
+                }
                 items(ui.traktRows, key = { it.key }) { row ->
                     val shown = row.items.filter(filter::keep) // Trakt's own order
                     if (shown.isNotEmpty()) Column {

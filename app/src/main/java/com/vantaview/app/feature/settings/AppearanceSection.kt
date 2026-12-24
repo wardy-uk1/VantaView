@@ -111,6 +111,13 @@ fun AppearanceSection(s: AppearanceSettings) {
         }
     }
 
+    if (com.vantaview.app.data.christmas.Christmas.inSeason()) Section("Christmas") {
+        val snow by com.vantaview.app.data.christmas.Christmas.snow.collectAsState()
+        Toggle("Christmas snow", "Gentle snow falling behind the pages, 1 to 26 December", snow) { on ->
+            com.vantaview.app.data.christmas.Christmas.setSnow(on)
+        }
+    }
+
     Section("Sidebar and loading") {
         Toggle(
             "Hide the sidebar", "On TVs and wide screens, the sidebar tucks away after 5 seconds. Press Left to bring it back.",

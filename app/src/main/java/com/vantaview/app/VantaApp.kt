@@ -23,6 +23,7 @@ class VantaApp : Application(), ImageLoaderFactory {
     override fun onCreate() {
         // Before anything else: other parts read it as they start.
         LowMemory.init(this)
+        com.vantaview.app.data.christmas.Christmas.init(this)
         super.onCreate()
         // Profiles linked to Trakt keep their Watchlist, watched and Continue watching in step.
         trakt.start()

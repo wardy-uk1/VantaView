@@ -43,6 +43,7 @@ import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -108,6 +109,11 @@ fun AppShell(
         // Not behind the players: an animated background (Wave, Cross) would otherwise be redrawn up to 120 times a
         // second underneath the video, taking processor and graphics time from it on phones.
         if (!edgeToEdge) LookBackground(Vanta.Look)
+        // 1 to 26 December: snow falling behind the pages (not behind the players, nor in low-memory mode).
+        val snow by com.vantaview.app.data.christmas.Christmas.snow.collectAsState()
+        if (!edgeToEdge && snow && !com.vantaview.app.data.LowMemory.active && remember { com.vantaview.app.data.christmas.Christmas.inSeason() }) {
+            com.vantaview.app.feature.christmas.Snow()
+        }
         val wide = maxWidth >= 720.dp
         // Broadcast and Classic put the sections in a bar across the top on TVs and wide screens.
         // Console looks draw their own menu on Home (a dashboard), so the sidebar and bar step aside there.
