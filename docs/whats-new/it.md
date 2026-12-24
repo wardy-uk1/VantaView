@@ -1,3 +1,4 @@
+- 🎅 Segui Babbo Natale: dall'1 al 26 dicembre, la TV in diretta ha in alto il tracker di Babbo Natale. Segui la sua slitta intorno al mondo la vigilia di Natale: dov'è ora, la prossima tappa, i regali consegnati e quando arriverà da te.
 - VantaView 2.2.3 corregge due problemi della 2.2.2. La striscia a sinistra sul telefono: dopo aver guardato un canale o un film in orizzontale, tutte le pagine potevano spostarsi a destra con una striscia a sinistra finché non si chiudeva l'app. Ora le pagine si adattano sempre allo schermo.
 - VantaView 2.2.2 riporta la versione 2.2.0. È una versione precedente, ripristinata per problemi di fondo nella 2.2.1 e nelle ultime build di prova.
 - Riproduzione più fluida sul telefono: il caricamento di una playlist grande o della guida TV ora aspetta il suo turno dietro il canale che stai guardando, e gli sfondi animati Wave e Cross non vengono più disegnati dietro il video.
@@ -5,4 +6,3 @@
 - Corretto: negli stili Glass, Wave, Fluent, Cross e Spotlight (e Broadcast e Classic) i pulsanti principali come Aggiorna ora avevano testo bianco su fondo bianco o giallo. Ora il testo è scuro. Interruttori e scelta dei paesi sono corretti allo stesso modo.
 - TV in diretta ora può raggruppare i canali per argomento (Notizie, Sport, Bambini…) con il nuovo pulsante Gruppi, mettere prima i canali più noti dei tuoi paesi (Ordine › Importanza, paesi in Impostazioni › Canali) e mostrare le versioni regionali e +1 di un canale in una sola riga.
 - Corretto su TV: premendo Aggiorna ora in Impostazioni › Aggiornamenti resti sul download invece di tornare in cima alle Impostazioni. Grazie a u/CrazyDowntown5881 su Reddit per tanti suggerimenti e segnalazioni, ora in Aiuto e informazioni › Riconoscimenti.
-- Corretto: i pulsanti di dimensione e zoom ora cambiano subito l'immagine, e il lettore a schermo intero sui telefoni riempie anche la zona del notch.

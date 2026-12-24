@@ -1,3 +1,4 @@
+- 🎅 Noel Baba Takibi: 1-26 Aralık arasında Canlı TV'nin en üstünde Noel Baba takibi var. Noel arifesinde kızağını dünya çevresinde izle: şu an nerede, sonraki durağı, dağıtılan hediyeler ve sana ne zaman varacağı.
 - VantaView 2.2.3, 2.2.2'deki iki sorunu düzeltiyor. Telefonda soldaki şerit: bir kanal veya film yatay izlendikten sonra, uygulama kapatılana kadar tüm sayfalar solda bir şeritle sağa kayabiliyordu. Sayfalar artık her zaman ekrana uyuyor.
 - VantaView 2.2.2, 2.2.0 sürümünü geri getiriyor. Bu, 2.2.1'deki ve son test sürümlerindeki temel sorunlar nedeniyle geri yüklenen önceki bir sürüm.
 - Telefonda daha akıcı oynatma: büyük bir oynatma listesinin veya TV rehberinin yüklenmesi artık izlediğin kanalın arkasında sırasını bekliyor ve hareketli Wave ve Cross arka planları artık videonun arkasında çizilmiyor.
@@ -5,4 +6,3 @@
 - Düzeltildi: Glass, Wave, Fluent, Cross ve Spotlight görünümlerinde (ve Broadcast ile Classic'te) Şimdi güncelle gibi ana düğmelerde beyaz ya da sarı zemin üzerinde beyaz yazı vardı. Artık yazı koyu. Anahtarlar ve ülke seçici de aynı şekilde düzeltildi.
 - Canlı TV artık yeni Gruplar düğmesiyle kanalları konuya göre (Haber, Spor, Çocuk…) gruplayabilir, ülkelerinin en bilinen kanallarını öne alabilir (Sıra › Önem, ülkeler Ayarlar › Kanallar'da) ve bir kanalın bölgesel ve +1 sürümlerini tek satırda gösterebilir.
 - TV'de düzeltildi: Ayarlar › Güncellemeler'de Şimdi güncelle'ye basınca artık Ayarlar'ın en üstüne atlamak yerine indirmede kalırsın. Pek çok öneri ve hata bildirimi için Reddit'ten u/CrazyDowntown5881'e teşekkürler; artık Yardım ve hakkında › Katkıda bulunanlar'da.
-- Düzeltildi: görüntü boyutu ve yakınlaştırma düğmeleri artık görüntüyü hemen değiştiriyor, telefonlarda tam ekran oynatıcı artık çentik alanını da dolduruyor.

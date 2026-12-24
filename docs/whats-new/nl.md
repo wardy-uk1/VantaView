@@ -1,3 +1,4 @@
+- 🎅 Kerstman-tracker: van 1 tot 26 december staat bovenaan Live-tv een Kerstman-tracker. Volg op kerstavond zijn slee rond de wereld: waar hij nu is, zijn volgende stop, bezorgde cadeaus en wanneer hij bij jou is.
 - VantaView 2.2.3 lost twee problemen in 2.2.2 op. De strook links op de telefoon: nadat je een zender of film liggend had gekeken, kon elke pagina naar rechts geschoven zijn met een strook links tot je de app sloot. Pagina's passen nu altijd op het scherm.
 - VantaView 2.2.2 brengt versie 2.2.0 terug. Het is een eerdere versie, teruggezet vanwege onderliggende problemen in 2.2.1 en de nieuwste testversies.
 - Soepeler afspelen op de telefoon: het laden van een grote playlist of tv-gids wacht nu op zijn beurt achter de zender die je kijkt, en de bewegende achtergronden Wave en Cross worden niet meer achter de video getekend.
@@ -5,4 +6,3 @@
 - Opgelost: in de looks Glass, Wave, Fluent, Cross en Spotlight (en Broadcast en Classic) hadden hoofdknoppen zoals Nu bijwerken witte tekst op een witte of gele knop. De tekst is nu donker. Schakelaars en de landenkeuze zijn op dezelfde manier opgelost.
 - Live tv kan zenders nu per onderwerp groeperen (Nieuws, Sport, Kinderen…) met de nieuwe knop Groepen, de bekendste zenders van je landen eerst zetten (Volgorde › Belangrijkheid, landen in Instellingen › Zenders) en regionale en +1-versies van een zender als één regel tonen.
 - Opgelost op tv: Nu bijwerken in Instellingen › Updates houdt je nu bij de download in plaats van terug te springen naar de bovenkant van Instellingen. Dank aan u/CrazyDowntown5881 op Reddit voor veel suggesties en bugmeldingen, nu bij Hulp en info › Credits.
-- Opgelost: de knoppen voor beeldgrootte en zoom veranderen het beeld nu meteen, en de schermvullende speler op telefoons vult nu ook het notch-gebied.

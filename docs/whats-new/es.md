@@ -1,3 +1,4 @@
+- 🎅 Rastreador de Papá Noel: del 1 al 26 de diciembre, la TV en directo tiene arriba un rastreador de Papá Noel. Sigue su trineo por el mundo en Nochebuena: dónde está, su próxima parada, los regalos entregados y cuándo llegará a tu casa.
 - VantaView 2.2.3 corrige dos problemas de la 2.2.2. La franja a la izquierda en el móvil: después de ver un canal o una película en horizontal, todas las páginas podían quedar desplazadas a la derecha con una franja a la izquierda hasta cerrar la app. Ahora las páginas siempre se ajustan a la pantalla.
 - VantaView 2.2.2 recupera la versión 2.2.0. Es una versión anterior, restaurada por problemas de fondo en la 2.2.1 y en las últimas versiones de prueba.
 - Reproducción más fluida en el móvil: cargar una lista grande o la guía de TV ahora espera su turno detrás del canal que estás viendo, y los fondos animados Wave y Cross ya no se dibujan detrás del vídeo.
@@ -5,4 +6,3 @@
 - Corregido: en los estilos Glass, Wave, Fluent, Cross y Spotlight (y Broadcast y Classic), los botones principales como Actualizar ahora tenían texto blanco sobre fondo blanco o amarillo. Ahora el texto es oscuro. Los interruptores y el selector de países se corrigen igual.
 - TV en directo ahora puede agrupar los canales por tema (Noticias, Deportes, Infantil…) con el nuevo botón Grupos, ordenar primero los canales más conocidos de tus países (Orden › Importancia, países en Ajustes › Canales) y mostrar las versiones regionales y +1 de un canal en una sola línea.
 - Corregido en TV: al pulsar Actualizar ahora en Ajustes › Actualizaciones te quedas en la descarga en vez de volver arriba de Ajustes. Gracias a u/CrazyDowntown5881 de Reddit por muchas sugerencias e informes de errores, ahora en Ayuda e información › Créditos.
-- Corregido: los botones de tamaño y zoom de la imagen ahora la cambian al instante, y el reproductor a pantalla completa en móviles ahora también ocupa la zona del notch.

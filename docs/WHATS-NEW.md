@@ -1,3 +1,4 @@
+- 🎅 Santa Tracker: from 1 to 26 December, Live TV has a Santa Tracker at the top. Follow Santa's sleigh round the world on Christmas Eve, with where he is now, his next stop, presents delivered and when he'll reach you.
 - VantaView 2.2.3 fixes two problems in 2.2.2. The strip down the left on phones: after a channel or film had been watched sideways, every page could be pushed to the right with a strip down the left until the app was closed. Pages now always fit the screen as it is.
 - VantaView 2.2.2 brings back version 2.2.0. It's a previous build, restored because of underlying issues in 2.2.1 and the latest test builds.
 - Smoother playing on phones: loading a big playlist or TV guide now waits its turn behind the channel you're watching, and the animated Wave and Cross backgrounds are no longer drawn behind the video.
@@ -5,4 +6,3 @@
 - Fixed: in the Glass, Wave, Fluent, Cross and Spotlight looks (and Broadcast and Classic), main buttons like Update now had white writing on a white or yellow button. They now use dark writing. Switches and the country chooser are fixed the same way.
 - Live TV can now group channels by topic (News, Sport, Kids…) with the new Groups button, sort the best-known channels of your countries first (Order › Importance, countries in Settings › Channels), and show a channel's regional and +1 versions as one line.
 - Fixed on TV: pressing Update now in Settings › Updates keeps you on the download instead of jumping back to the top of Settings. Thanks to u/CrazyDowntown5881 on Reddit for lots of suggestions and bug reports, now in Help and about › Credits.
-- Fixed: the picture size and zoom buttons now change the picture straight away, and the full-screen player on phones now fills the notch area too.

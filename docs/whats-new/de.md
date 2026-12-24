@@ -1,3 +1,4 @@
+- 🎅 Weihnachtsmann-Tracker: Vom 1. bis 26. Dezember zeigt Live-TV oben einen Weihnachtsmann-Tracker. Verfolge an Heiligabend seinen Schlitten um die Welt: wo er gerade ist, seine nächste Station, verteilte Geschenke und wann er bei dir ankommt.
 - VantaView 2.2.3 behebt zwei Probleme in 2.2.2. Der Streifen links auf dem Handy: Nachdem ein Sender oder Film quer geschaut wurde, konnten alle Seiten nach rechts verschoben sein, mit einem Streifen links, bis die App geschlossen wurde. Seiten passen jetzt immer zum Bildschirm.
 - VantaView 2.2.2 bringt Version 2.2.0 zurück. Es ist eine frühere Version, wiederhergestellt wegen grundlegender Probleme in 2.2.1 und den neuesten Testversionen.
 - Flüssigere Wiedergabe auf dem Handy: Das Laden einer großen Playlist oder des TV-Guides stellt sich jetzt hinter den Sender, den du schaust, und die animierten Hintergründe Wave und Cross werden nicht mehr hinter dem Video gezeichnet.
@@ -5,4 +6,3 @@
 - Behoben: In den Looks Glass, Wave, Fluent, Cross und Spotlight (sowie Broadcast und Classic) hatten Haupttasten wie „Jetzt aktualisieren“ weiße Schrift auf weißem oder gelbem Grund. Jetzt ist die Schrift dunkel. Schalter und die Länderauswahl sind genauso behoben.
 - Live-TV kann Sender jetzt mit der neuen Taste Gruppen nach Themen ordnen (Nachrichten, Sport, Kinder…), die bekanntesten Sender deiner Länder zuerst zeigen (Reihenfolge › Wichtigkeit, Länder unter Einstellungen › Sender) und regionale und +1-Versionen eines Senders als eine Zeile zeigen.
 - Auf dem Fernseher behoben: „Jetzt aktualisieren“ unter Einstellungen › Updates lässt dich jetzt beim Download, statt zurück an den Anfang der Einstellungen zu springen. Danke an u/CrazyDowntown5881 auf Reddit für viele Vorschläge und Fehlermeldungen, jetzt unter Hilfe und Info › Credits.
-- Behoben: Die Tasten für Bildgröße und Zoom ändern das Bild jetzt sofort, und der Vollbild-Player auf Handys füllt jetzt auch den Notch-Bereich.

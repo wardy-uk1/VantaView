@@ -299,8 +299,10 @@ private fun AppNav(
                     onAddPlaylist = { nav.goTo("sources?tab=playlists", restore = false) },
                     onAddAddon = { nav.goTo("sources?tab=addons", restore = false) },
                     onCatchUpPage = { nav.navigate("catchup") },
+                    onSanta = { nav.navigate("santa") },
                 )
             }
+            composable("santa") { com.vantaview.app.feature.santa.SantaScreen(onBack = { nav.popBackStack() }) }
             // A whole row of Movies or TV Series.
             composable(
                 "row/{type}?key={key}&title={title}",

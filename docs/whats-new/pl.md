@@ -1,3 +1,4 @@
+- 🎅 Śledzenie Mikołaja: od 1 do 26 grudnia na górze telewizji na żywo jest śledzenie Mikołaja. W Wigilię śledź jego sanie dookoła świata: gdzie jest teraz, następny przystanek, dostarczone prezenty i kiedy dotrze do ciebie.
 - VantaView 2.2.3 naprawia dwa problemy z wersji 2.2.2. Pasek po lewej na telefonie: po oglądaniu kanału lub filmu poziomo wszystkie strony mogły być przesunięte w prawo z paskiem po lewej, aż do zamknięcia aplikacji. Teraz strony zawsze pasują do ekranu.
 - VantaView 2.2.2 przywraca wersję 2.2.0. To wcześniejsza wersja, przywrócona z powodu głębszych problemów w 2.2.1 i najnowszych wersjach testowych.
 - Płynniejsze odtwarzanie na telefonie: wczytywanie dużej playlisty lub programu TV ustępuje teraz oglądanemu kanałowi, a animowane tła Wave i Cross nie są już rysowane pod obrazem.
@@ -5,4 +6,3 @@
 - Naprawiono: w wyglądach Glass, Wave, Fluent, Cross i Spotlight (oraz Broadcast i Classic) główne przyciski, np. Aktualizuj teraz, miały biały napis na białym lub żółtym tle. Teraz napis jest ciemny. Przełączniki i wybór krajów poprawiono tak samo.
 - TV na żywo może teraz grupować kanały według tematów (Wiadomości, Sport, Dla dzieci…) nowym przyciskiem Grupy, stawiać najpierw najbardziej znane kanały twoich krajów (Kolejność › Ważność, kraje w Ustawienia › Kanały) i pokazywać regionalne wersje oraz +1 kanału w jednym wierszu.
 - Naprawiono na TV: przycisk Aktualizuj teraz w Ustawienia › Aktualizacje zostawia cię przy pobieraniu zamiast przeskakiwać na górę Ustawień. Dziękujemy u/CrazyDowntown5881 z Reddita za wiele sugestii i zgłoszeń błędów, teraz w Pomoc i informacje › Podziękowania.
-- Naprawiono: przyciski rozmiaru i powiększenia od razu zmieniają obraz, a odtwarzacz pełnoekranowy na telefonach wypełnia teraz także obszar wycięcia (notcha).
