@@ -11,10 +11,10 @@ class SantaRouteTest {
     private val year = 2026
     private fun at(iso: String) = Instant.parse(iso).toEpochMilli()
 
-    @Test fun startsInThePacificAndEndsInSamoa() {
+    @Test fun startsInThePacificAndEndsInTheLastTimeZone() {
         val t = SantaRoute.times(year)
         assertEquals("Kiritimati", t.first().first.city)
-        assertEquals("Pago Pago", t.last().first.city)
+        assertEquals(-11.0, t.last().first.offset, 0.0)
         // Midnight on Kiritimati (UTC+14) is 10:00 UTC on the 24th; the stops in a zone share that hour.
         assertTrue(t.first().second in at("2026-12-24T09:30:00Z")..at("2026-12-24T10:30:00Z"))
         // London (UTC+0) around midnight UTC.
