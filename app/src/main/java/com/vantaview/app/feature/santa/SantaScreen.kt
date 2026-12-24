@@ -25,6 +25,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -79,9 +80,20 @@ private object Land {
 
 /** Live TV › Santa Tracker: where Santa is on his Christmas Eve flight, on a map of the world. */
 @OptIn(ExperimentalLayoutApi::class)
+/** Santa in a small window: Android's picture-in-picture (phones), or a corner of the live TV player. */
+object SantaPip {
+    /** The Santa Tracker page is showing, so leaving the app should shrink it into picture-in-picture. */
+    var screen by mutableStateOf(false)
+    /** The player's 🎅 button: a small Santa map in the corner while you watch. */
+    var corner by mutableStateOf(false)
+}
+
 @Composable
 fun SantaScreen(onBack: () -> Unit) {
     val context = LocalContext.current
+    DisposableEffect(Unit) { SantaPip.screen = true; onDispose { SantaPip.screen = false } }
+    // In the picture-in-picture window: just the map, following Santa.
+    if (com.vantaview.app.feature.player.PlayerPip.inPip) { SantaMini(Modifier.fillMaxSize(), rounded = false); return }
     val land = remember { Land.get(context) }
     var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
     LaunchedEffect(Unit) { while (true) { now = System.currentTimeMillis(); delay(1_000) } }
@@ -116,6 +128,13 @@ fun SantaScreen(onBack: () -> Unit) {
                 FocusCard(onClick = { follow = !follow }, selected = follow) {
                     Text(if (follow) "🌍  Whole world" else "🔍  Follow Santa", color = Vanta.Text)
                 }
+                // Phones and tablets: shrink Santa into a floating window (pressing Home does it too).
+                val activity = context as? android.app.Activity
+                if (com.vantaview.app.feature.player.PlayerPip.supported(activity)) {
+                    FocusCard(onClick = { com.vantaview.app.feature.player.PlayerPip.enter(activity) }) {
+                        Text("⧉  Picture-in-picture", color = Vanta.Text)
+                    }
+                }
             }
 
             val nf = remember { NumberFormat.getIntegerInstance() }
@@ -136,6 +155,28 @@ fun SantaScreen(onBack: () -> Unit) {
                 color = Vanta.TextDim, fontSize = 12.sp, modifier = Modifier.widthIn(max = 760.dp),
             )
         }
+    }
+}
+
+/** A small map following Santa, with where he is underneath: the picture-in-picture window and the player's corner. */
+@Composable
+fun SantaMini(modifier: Modifier = Modifier, rounded: Boolean = true) {
+    val context = LocalContext.current
+    val land = remember { Land.get(context) }
+    var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
+    LaunchedEffect(Unit) { while (true) { now = System.currentTimeMillis(); delay(1_000) } }
+    val year = remember { LocalDate.now().year }
+    val times = remember(year) { SantaRoute.times(year) }
+    val pos = SantaRoute.position(now, year)
+    Box(modifier.then(if (rounded) Modifier.clip(RoundedCornerShape(14.dp)) else Modifier).background(Vanta.Bg)) {
+        WorldMap(land, times, pos, now, follow = true)
+        Text(
+            "🎅 " + headline(pos), color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold, maxLines = 2,
+            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+            modifier = Modifier.align(Alignment.BottomStart).fillMaxWidth()
+                .background(androidx.compose.ui.graphics.Brush.verticalGradient(listOf(Color.Transparent, Color(0xCC000000))))
+                .padding(horizontal = 8.dp, vertical = 5.dp),
+        )
     }
 }
 
