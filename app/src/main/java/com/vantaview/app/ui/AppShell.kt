@@ -114,6 +114,14 @@ fun AppShell(
         if (!edgeToEdge && snow && !com.vantaview.app.data.LowMemory.active && remember { com.vantaview.app.data.christmas.Christmas.inSeason() }) {
             com.vantaview.app.feature.christmas.Snow()
         }
+        // The first hour of New Year's Day: fireworks instead (same switch).
+        if (!edgeToEdge && snow && !com.vantaview.app.data.LowMemory.active && remember { com.vantaview.app.data.christmas.Christmas.newYearSeason() }) {
+            var fireworks by remember { androidx.compose.runtime.mutableStateOf(com.vantaview.app.data.christmas.Christmas.fireworksNow()) }
+            androidx.compose.runtime.LaunchedEffect(Unit) {
+                while (true) { kotlinx.coroutines.delay(15_000); fireworks = com.vantaview.app.data.christmas.Christmas.fireworksNow() }
+            }
+            if (fireworks) com.vantaview.app.feature.christmas.Fireworks()
+        }
         val wide = maxWidth >= 720.dp
         // Broadcast and Classic put the sections in a bar across the top on TVs and wide screens.
         // Console looks draw their own menu on Home (a dashboard), so the sidebar and bar step aside there.

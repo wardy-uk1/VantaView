@@ -175,6 +175,8 @@ fun HomeScreen(
 
             // 1 to 25 December: sleeps until Christmas, the Santa Tracker on Christmas Eve, Merry Christmas on the day.
             com.vantaview.app.feature.christmas.ChristmasCard(onSanta = { onSection("santa") })
+            // 29 December to 2 January: the New Year countdown, then Happy New Year.
+            com.vantaview.app.feature.christmas.NewYearCard()
 
             // The banner: popular films and series from your add-ons, with their artwork and logo.
             if (featured.isNotEmpty()) com.vantaview.app.feature.vod.HeroBanner(

@@ -43,6 +43,8 @@ sealed interface Filter {
     data object Radio : Filter
     /** 1 to 26 December: channels and radio stations whose names say Christmas. */
     data object Christmas : Filter
+    /** 29 December to 2 January: channels and radio stations whose names say New Year. */
+    data object NewYear : Filter
     data class Category(val remoteId: String) : Filter
 }
 
@@ -299,8 +301,12 @@ class LiveViewModel @Inject constructor(
                     else -> db.content().observeChannelsIn(id, cat, pick.toList(), q, fav, radio)
                 }
                 // Christmas: TV channels and radio stations together, by name.
-                if (f is Filter.Christmas) combine(source(0), source(1)) { tv, r ->
-                    (tv + r).filter { com.vantaview.app.data.christmas.Christmas.isChristmassy(it.channel.name) }
+                // New Year the same way.
+                if (f is Filter.Christmas || f is Filter.NewYear) combine(source(0), source(1)) { tv, r ->
+                    (tv + r).filter {
+                        if (f is Filter.Christmas) com.vantaview.app.data.christmas.Christmas.isChristmassy(it.channel.name)
+                        else com.vantaview.app.data.christmas.Christmas.isNewYeary(it.channel.name)
+                    }
                 } else source(radio)
             }
             .let { rows ->

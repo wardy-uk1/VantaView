@@ -26,6 +26,24 @@ object Christmas {
 
     fun isChristmassy(name: String): Boolean = words.containsMatchIn(name)
 
+    /** New Year, 29 December to 2 January: a countdown banner, fireworks and a New Year group in Live TV. */
+    fun newYearSeason(today: LocalDate = LocalDate.now()): Boolean =
+        (today.monthValue == 12 && today.dayOfMonth >= 29) || (today.monthValue == 1 && today.dayOfMonth <= 2)
+
+    /** The year being welcomed: next year in December, this year in January. */
+    fun newYear(today: LocalDate = LocalDate.now()): Int = if (today.monthValue == 12) today.year + 1 else today.year
+
+    /** Fireworks time: the first hour of New Year's Day, local time. */
+    fun fireworksNow(now: java.time.LocalDateTime = java.time.LocalDateTime.now()): Boolean =
+        now.monthValue == 1 && now.dayOfMonth == 1 && now.hour == 0
+
+    /** Words that make a channel a New Year one, in the app's languages. */
+    private val newYearWords = Regex(
+        """(?iu)(?<![\p{L}\p{N}])(new\s?year\p{L}*|hogmanay|silvester\p{L}*|neujahr\p{L}*|réveillon|nouvel an|año nuevo|nochevieja|capodanno|oud en nieuw|oudejaars\p{L}*|nieuwjaar\p{L}*|sylwester\p{L}*|nowy rok|yılbaşı\p{L}*|ano novo|passagem de ano)(?![\p{L}\p{N}])""",
+    )
+
+    fun isNewYeary(name: String): Boolean = newYearWords.containsMatchIn(name)
+
     private val _snow = MutableStateFlow(true)
     /** Settings › Appearance › Christmas snow (on unless switched off). */
     val snow: StateFlow<Boolean> = _snow

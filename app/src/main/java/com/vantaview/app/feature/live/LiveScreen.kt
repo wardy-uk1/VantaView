@@ -168,6 +168,8 @@ fun LiveScreen(
             )
             // 1 to 26 December: the Santa Tracker, above the channels.
             com.vantaview.app.feature.santa.SantaCard(onOpen = onSanta, modifier = Modifier.padding(top = 10.dp))
+            // 29 December to 2 January: the New Year banner in the same place.
+            com.vantaview.app.feature.christmas.NewYearCard(Modifier.padding(top = 10.dp))
             if (providers.isEmpty()) {
                 Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(16.dp)) {
@@ -237,6 +239,7 @@ fun LiveScreen(
                         item { FilterChip("All channels", filter == Filter.All, Modifier.fillMaxWidth()) { vm.filter.value = Filter.All } }
                         item { FilterChip("★ Favourites", filter == Filter.Favourites, Modifier.fillMaxWidth()) { vm.filter.value = Filter.Favourites } }
                         if (com.vantaview.app.data.christmas.Christmas.inSeason()) item { FilterChip("🎄 Christmas", filter == Filter.Christmas, Modifier.fillMaxWidth()) { vm.filter.value = Filter.Christmas } }
+                        if (com.vantaview.app.data.christmas.Christmas.newYearSeason()) item { FilterChip("🎆 New Year", filter == Filter.NewYear, Modifier.fillMaxWidth()) { vm.filter.value = Filter.NewYear } }
                         if (radioCount > 0) item { FilterChip("📻 Radio", filter == Filter.Radio, Modifier.fillMaxWidth()) { vm.filter.value = Filter.Radio } }
                         items(categories, key = { it.id }) { c ->
                             FilterChip(c.name, filter == Filter.Category(c.remoteId), Modifier.fillMaxWidth()) {
@@ -463,6 +466,7 @@ internal fun CategoryRow(categories: List<CategoryEntity>, filter: Filter, radio
         item { FilterChip("All", filter == Filter.All) { onSelect(Filter.All) } }
         item { FilterChip("★ Favourites", filter == Filter.Favourites) { onSelect(Filter.Favourites) } }
         if (com.vantaview.app.data.christmas.Christmas.inSeason()) item { FilterChip("🎄 Christmas", filter == Filter.Christmas) { onSelect(Filter.Christmas) } }
+        if (com.vantaview.app.data.christmas.Christmas.newYearSeason()) item { FilterChip("🎆 New Year", filter == Filter.NewYear) { onSelect(Filter.NewYear) } }
         if (radio) item { FilterChip("📻 Radio", filter == Filter.Radio) { onSelect(Filter.Radio) } }
         items(categories, key = { it.id }) { c ->
             FilterChip(c.name, filter == Filter.Category(c.remoteId)) { onSelect(Filter.Category(c.remoteId)) }
@@ -502,6 +506,7 @@ private fun ChannelList(
                     query.isNotBlank() -> "No channels match \"$query\"."
                     filter is Filter.Favourites -> "No favourites yet. Press the star on a channel to add it."
                     filter is Filter.Christmas -> "No channels or radio stations with Christmas in their name in this playlist."
+                    filter is Filter.NewYear -> "No channels or radio stations with New Year in their name in this playlist."
                     else -> "No channels here yet."
                 },
                 color = Vanta.TextDim,
