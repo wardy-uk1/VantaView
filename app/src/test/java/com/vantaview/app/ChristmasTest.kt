@@ -23,4 +23,20 @@ class ChristmasTest {
         assertFalse(Christmas.inSeason(LocalDate.of(2026, 12, 27)))
         assertFalse(Christmas.inSeason(LocalDate.of(2026, 11, 30)))
     }
+
+    @Test fun newYear() {
+        listOf("New Year Live", "Hogmanay TV", "Silvesterstadl", "Nochevieja HD", "Capodanno Rai", "Sylwester Radio", "Yılbaşı Özel", "NewYears FM").forEach {
+            assertTrue(it, Christmas.isNewYeary(it))
+        }
+        listOf("BBC One", "Newsnight", "New York 1", "Sky News").forEach { assertFalse(it, Christmas.isNewYeary(it)) }
+        assertFalse(Christmas.newYearSeason(LocalDate.of(2026, 12, 28)))
+        assertTrue(Christmas.newYearSeason(LocalDate.of(2026, 12, 29)))
+        assertTrue(Christmas.newYearSeason(LocalDate.of(2027, 1, 2)))
+        assertFalse(Christmas.newYearSeason(LocalDate.of(2027, 1, 3)))
+        assertEquals(2027, Christmas.newYear(LocalDate.of(2026, 12, 30)))
+        assertEquals(2027, Christmas.newYear(LocalDate.of(2027, 1, 1)))
+        assertTrue(Christmas.fireworksNow(java.time.LocalDateTime.of(2027, 1, 1, 0, 30)))
+        assertFalse(Christmas.fireworksNow(java.time.LocalDateTime.of(2027, 1, 1, 1, 0)))
+        assertFalse(Christmas.fireworksNow(java.time.LocalDateTime.of(2026, 12, 31, 23, 59)))
+    }
 }

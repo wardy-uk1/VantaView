@@ -173,6 +173,8 @@ fun HomeScreen(
 
             // 1 to 25 December: sleeps until Christmas, the Santa Tracker on Christmas Eve, Merry Christmas on the day.
             com.vantaview.app.feature.christmas.ChristmasCard(onSanta = { onSection("santa") })
+            // 29 December to 2 January: the New Year countdown, then Happy New Year.
+            com.vantaview.app.feature.christmas.NewYearCard()
 
             // The big tiles: Catch-up joins them when a playlist has channels that keep past programmes.
             val byRoute = tiles.toMap()

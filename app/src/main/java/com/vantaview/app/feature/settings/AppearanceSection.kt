@@ -118,6 +118,13 @@ fun AppearanceSection(s: AppearanceSettings) {
         }
     }
 
+    if (com.vantaview.app.data.christmas.Christmas.newYearSeason()) Section("New Year") {
+        val snow by com.vantaview.app.data.christmas.Christmas.snow.collectAsState()
+        Toggle("New Year fireworks", "Fireworks behind the pages for the first hour of New Year's Day", snow) { on ->
+            com.vantaview.app.data.christmas.Christmas.setSnow(on)
+        }
+    }
+
     Section("Sidebar and loading") {
         Toggle(
             "Hide the sidebar", "On TVs and wide screens, the sidebar tucks away after 5 seconds. Press Left to bring it back.",
