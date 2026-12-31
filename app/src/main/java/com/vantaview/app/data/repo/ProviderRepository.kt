@@ -55,6 +55,9 @@ object GuideLinks {
 /** Free TV (github.com/Free-TV/IPTV): an M3U playlist of free TV channels around the world. */
 const val FREE_TV_URL = "https://raw.githubusercontent.com/Free-TV/IPTV/master/playlist.m3u8"
 
+/** Free radio (radio-browser.info): kept as a playlist of this kind, with this as its address. */
+const val FREE_RADIO = "https://www.radio-browser.info"
+
 internal const val USER_TOKEN = "{{vv_user}}"
 internal const val PASS_TOKEN = "{{vv_pass}}"
 
@@ -114,6 +117,7 @@ class ProviderRepository @Inject constructor(
             p.kind == "M3U" -> defaultName(m3uLink(p), "My playlist")
             p.kind == "STALKER" -> defaultName(p.baseUrl, "My portal")
             p.kind == "JELLYFIN" -> runCatching { jellyfin.serverName(p.baseUrl) }.getOrDefault(defaultName(p.baseUrl, "Jellyfin"))
+            p.kind == "RADIO" -> "Free radio"
             else -> defaultName(p.baseUrl, "My playlist")
         }
         db.providers().update(p.copy(name = name.trim().ifBlank { auto }))
@@ -220,6 +224,32 @@ class ProviderRepository @Inject constructor(
     }
 
     fun isFreeTv(p: ProviderEntity): Boolean = p.kind == "M3U" && p.baseUrl.equals(FREE_TV_URL, ignoreCase = true)
+
+    fun isFreeRadio(p: ProviderEntity): Boolean = p.kind == "RADIO"
+
+    /** Adds the optional free radio stations (Radio Browser), downloaded now, never bundled. */
+    suspend fun addFreeRadio(): Long {
+        db.providers().everyFor(session.id).firstOrNull { isFreeRadio(it) }?.let { if (!it.enabled) db.providers().setEnabled(it.id, true); return it.id }
+        val id = db.providers().insert(ProviderEntity(profileId = session.id, name = "Free radio", kind = "RADIO", baseUrl = FREE_RADIO))
+        sync(id)
+        return id
+    }
+
+    /** Free radio: the most-listened working stations from Radio Browser, grouped by country. */
+    private suspend fun syncRadio(p: ProviderEntity): SyncState.Done {
+        setState(p.id, SyncState.Running("Downloading radio stations"))
+        val stations = com.vantaview.app.data.radio.RadioBrowser.stations(http, userAgent)
+        setState(p.id, SyncState.Running("Saving ${stations.size} stations"))
+        val (cats, channels) = com.vantaview.app.data.radio.RadioBrowser.toChannels(p.id, stations)
+        db.content().replaceLive(p.id, cats, channels)
+        return SyncState.Done(channels.size, 0)
+    }
+
+    /** Counts a play of a free radio station on Radio Browser (it asks apps to). */
+    fun countRadioPlay(c: ChannelEntity) {
+        if (!c.remoteId.startsWith(com.vantaview.app.data.radio.RadioBrowser.PREFIX)) return
+        scope.launch(Dispatchers.IO) { com.vantaview.app.data.radio.RadioBrowser.countPlay(http, userAgent, c.remoteId) }
+    }
 
     /** Adds the optional Free TV list (officially free channels), fetched now from its GitHub page, never bundled. */
     suspend fun addFreeTv(): Long {
@@ -388,6 +418,7 @@ class ProviderRepository @Inject constructor(
                     "XTREAM" -> syncXtream(provider)
                     "STALKER" -> syncStalker(provider)
                     "JELLYFIN" -> syncJellyfin(provider)
+                    "RADIO" -> syncRadio(provider)
                     else -> syncM3u(provider)
                 }
                 db.providers().get(id)?.let {

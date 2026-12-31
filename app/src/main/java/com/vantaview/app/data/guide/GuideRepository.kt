@@ -139,6 +139,7 @@ class GuideRepository @Inject constructor(
     }
 
     private suspend fun load(provider: ProviderEntity): Int {
+        if (provider.kind == "RADIO") return 0 // free radio stations have no guide
         val p = freeTvLinks(provider)
         val all = guideUrls(p)
         val pick = countries.chosen(session.id, p.id)

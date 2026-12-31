@@ -271,6 +271,8 @@ class PlaylistsViewModel @Inject constructor(
     fun hasFreeTv(list: List<ProviderEntity>): Boolean = list.any { repo.isFreeTv(it) }
 
     fun addFreeTv() { viewModelScope.launch { repo.addFreeTv() } }
+    fun hasFreeRadio(list: List<ProviderEntity>): Boolean = list.any { repo.isFreeRadio(it) }
+    fun addFreeRadio() { viewModelScope.launch { repo.addFreeRadio() } }
 
     fun editCountries(id: Long) { countries.editRequest.value = id }
 

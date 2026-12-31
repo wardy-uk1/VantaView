@@ -109,6 +109,7 @@ fun LiveScreen(
     val guideVersion by vm.guideVersion.collectAsStateWithLifecycle()
     val state = active?.let { sync[it.id] }
     val showingAll by vm.showingAll.collectAsStateWithLifecycle()
+    val hasFreeTv by vm.hasFreeTv.collectAsStateWithLifecycle()
 
     // Preview first (Settings › Playback): the first press plays the channel in a small window, the second goes
     // full screen. Channel up and down in the player then move through the list it was opened from.
@@ -240,6 +241,7 @@ fun LiveScreen(
                         item { FilterChip("★ Favourites", filter == Filter.Favourites, Modifier.fillMaxWidth()) { vm.filter.value = Filter.Favourites } }
                         if (com.vantaview.app.data.christmas.Christmas.inSeason()) item { FilterChip("🎄 Christmas", filter == Filter.Christmas, Modifier.fillMaxWidth()) { vm.filter.value = Filter.Christmas } }
                         if (com.vantaview.app.data.christmas.Christmas.newYearSeason()) item { FilterChip("🎆 New Year", filter == Filter.NewYear, Modifier.fillMaxWidth()) { vm.filter.value = Filter.NewYear } }
+                        if (hasFreeTv) item { FilterChip("🌍 World news", filter == Filter.WorldNews, Modifier.fillMaxWidth()) { vm.filter.value = Filter.WorldNews } }
                         if (radioCount > 0) item { FilterChip("📻 Radio", filter == Filter.Radio, Modifier.fillMaxWidth()) { vm.filter.value = Filter.Radio } }
                         items(categories, key = { it.id }) { c ->
                             FilterChip(c.name, filter == Filter.Category(c.remoteId), Modifier.fillMaxWidth()) {
@@ -251,7 +253,7 @@ fun LiveScreen(
                     if (previewing != null) LivePreviewPanel(preview, wide = true, onFull = { openFull(it.id) }, Modifier.width(360.dp))
                 }
             } else {
-                CategoryRow(categories, filter, radioCount > 0) { vm.filter.value = it }
+                CategoryRow(categories, filter, radioCount > 0, worldNews = hasFreeTv) { vm.filter.value = it }
                 Spacer(Modifier.height(10.dp))
                 if (previewing != null) {
                     LivePreviewPanel(preview, wide = false, onFull = { openFull(it.id) }, Modifier.fillMaxWidth())
@@ -461,13 +463,14 @@ private fun EditFavouritesDialog(
 }
 
 @Composable
-internal fun CategoryRow(categories: List<CategoryEntity>, filter: Filter, radio: Boolean = false, onSelect: (Filter) -> Unit) {
+internal fun CategoryRow(categories: List<CategoryEntity>, filter: Filter, radio: Boolean = false, worldNews: Boolean = false, onSelect: (Filter) -> Unit) {
     LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         item { FilterChip("All", filter == Filter.All) { onSelect(Filter.All) } }
         item { FilterChip("★ Favourites", filter == Filter.Favourites) { onSelect(Filter.Favourites) } }
         if (com.vantaview.app.data.christmas.Christmas.inSeason()) item { FilterChip("🎄 Christmas", filter == Filter.Christmas) { onSelect(Filter.Christmas) } }
         if (com.vantaview.app.data.christmas.Christmas.newYearSeason()) item { FilterChip("🎆 New Year", filter == Filter.NewYear) { onSelect(Filter.NewYear) } }
         if (radio) item { FilterChip("📻 Radio", filter == Filter.Radio) { onSelect(Filter.Radio) } }
+        if (worldNews) item { FilterChip("🌍 World news", filter == Filter.WorldNews) { onSelect(Filter.WorldNews) } }
         items(categories, key = { it.id }) { c ->
             FilterChip(c.name, filter == Filter.Category(c.remoteId)) { onSelect(Filter.Category(c.remoteId)) }
         }
@@ -507,6 +510,7 @@ private fun ChannelList(
                     filter is Filter.Favourites -> "No favourites yet. Press the star on a channel to add it."
                     filter is Filter.Christmas -> "No channels or radio stations with Christmas in their name in this playlist."
                     filter is Filter.NewYear -> "No channels or radio stations with New Year in their name in this playlist."
+                    filter is Filter.WorldNews -> "No world news channels. They come from the free channels (Settings › Sources and storage)."
                     else -> "No channels here yet."
                 },
                 color = Vanta.TextDim,

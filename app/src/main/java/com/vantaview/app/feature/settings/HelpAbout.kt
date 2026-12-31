@@ -40,6 +40,7 @@ private data class Credit(val name: String, val detail: String)
 /** Online services VantaView uses. Add a line here when a new one is used. */
 private val services = listOf(
     Credit("Free TV", "The optional free channels list · github.com/Free-TV/IPTV"),
+    Credit("Radio Browser", "The optional free radio stations · radio-browser.info (station data in the public domain)"),
     Credit("epgshare01", "TV guide for the free channels · epgshare01.online"),
     Credit("Open-Meteo", "Weather on Home · open-meteo.com (CC BY 4.0)"),
     Credit("TMDB", "Films and series behind the Movies and TV Series tiles · themoviedb.org. This product uses the TMDB API but is not endorsed or certified by TMDB."),

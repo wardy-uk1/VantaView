@@ -45,6 +45,8 @@ sealed interface Filter {
     data object Christmas : Filter
     /** 29 December to 2 January: channels and radio stations whose names say New Year. */
     data object NewYear : Filter
+    /** Free TV's own international news groups (News, News (AR), News (ES)), whichever countries are picked. */
+    data object WorldNews : Filter
     data class Category(val remoteId: String) : Filter
 }
 
@@ -78,6 +80,10 @@ const val ALL_PLAYLISTS = -1L
 private const val NAME = "name:"
 /** Live TV › topic groups: a group id is "topic:<Topic>". */
 private const val TOPIC = "topic:"
+
+/** In one of Free TV's international news groups ("News", "News (AR)", "News (ES)"); not a Pluto TV feed. */
+internal fun isWorldNews(c: ChannelEntity): Boolean =
+    c.categoryRemoteId?.let { it == "News" || it.startsWith("News (") } == true && !c.name.contains("Pluto TV", ignoreCase = true)
 
 @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class, kotlinx.coroutines.FlowPreview::class)
 @HiltViewModel
@@ -130,6 +136,9 @@ class LiveViewModel @Inject constructor(
     private val allChoice = MutableStateFlow(playback.getString("live_all") == "1")
 
     /** Showing every playlist together. */
+    /** Free TV is one of the playlists, so Live TV offers World news. */
+    val hasFreeTv: StateFlow<Boolean> = providers.map { l -> l.any(repo::isFreeTv) }.stateIn(viewModelScope, SharingStarted.Eagerly, false)
+
     val showingAll: StateFlow<Boolean> = combine(allChoice, providers, profile) { a, list, p -> a && list.size > 1 && p?.isKids != true }
         .stateIn(viewModelScope, SharingStarted.Eagerly, false)
 
@@ -302,7 +311,12 @@ class LiveViewModel @Inject constructor(
                 }
                 // Christmas: TV channels and radio stations together, by name.
                 // New Year the same way.
-                if (f is Filter.Christmas || f is Filter.NewYear) combine(source(0), source(1)) { tv, r ->
+                // World news: Free TV's international news groups, from every country.
+                val free = providers.value.firstOrNull(repo::isFreeTv)
+                if (f is Filter.WorldNews) {
+                    if (free == null) flowOf(emptyList<ChannelRow>())
+                    else db.content().observeChannels(free.id, null, q, fav, 0).map { l -> l.filter { isWorldNews(it.channel) } }
+                } else if (f is Filter.Christmas || f is Filter.NewYear) combine(source(0), source(1)) { tv, r ->
                     (tv + r).filter {
                         if (f is Filter.Christmas) com.vantaview.app.data.christmas.Christmas.isChristmassy(it.channel.name)
                         else com.vantaview.app.data.christmas.Christmas.isNewYeary(it.channel.name)
