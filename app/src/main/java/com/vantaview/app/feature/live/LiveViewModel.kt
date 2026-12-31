@@ -81,11 +81,11 @@ private const val NAME = "name:"
 /** Live TV › topic groups: a group id is "topic:<Topic>". */
 private const val TOPIC = "topic:"
 
-@HiltViewModel
 /** In one of Free TV's international news groups ("News", "News (AR)", "News (ES)"); not a Pluto TV feed. */
 internal fun isWorldNews(c: ChannelEntity): Boolean =
     c.categoryRemoteId?.let { it == "News" || it.startsWith("News (") } == true && !c.name.contains("Pluto TV", ignoreCase = true)
 
+@HiltViewModel
 class LiveViewModel @Inject constructor(
     private val db: VantaDb,
     private val repo: ProviderRepository,
