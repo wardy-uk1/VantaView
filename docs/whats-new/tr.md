@@ -1,3 +1,4 @@
+- 📻 Ücretsiz radyo: dünyanın her yerinden binlerce ücretsiz internet radyosu ekle (Oynatma listeleri veya Ayarlar › Kaynaklar ve depolama), Canlı TV › Radyo'da dinle ve ülkelerini seç. Canlı TV'de ayrıca, seçtiğin ülkelerden bağımsız olarak ücretsiz kanallardaki uluslararası haber kanallarını içeren yeni bir 🌍 Dünya haberleri grubu var.
 - 🎆 Yılbaşı, 29 Aralık - 2 Ocak: Ana ekranda ve Canlı TV'de bir afiş yeni yıla kalan geceleri, yılbaşı gecesi saat ve dakikaları sayar, sonra mutlu yıllar diler. Yeni yılın ilk saatinde sayfaların arkasında havai fişekler ve Canlı TV'de bir 🎆 Yılbaşı grubu var.
 - 🎅 Küçük bir pencerede Noel Baba: telefonda veya tablette Noel Baba takibinde ⧉ Resim içinde resim'e dokun (ya da Ana ekran'a bas), diğer uygulamalarında da seninle olsun. TV'ler dahil her cihazda, Canlı TV kontrollerindeki 🎅 Noel Baba düğmesi izlerken köşede küçük bir harita gösterir.
 - 🎅 Noel Baba artık NORAD Tracks Santa'nın saatlerine uyuyor: doğu ABD saatiyle sabah 4 civarında havalanıyor, her yere 21.00 ile gece yarısı arasında uğruyor ve "Sana ulaşması" 21.00'e kadar geri sayıyor.
@@ -5,4 +6,3 @@
 - 🎅 Noel Baba Takibi: 1-26 Aralık arasında Canlı TV'nin en üstünde Noel Baba takibi var. Noel arifesinde kızağını dünya çevresinde izle: şu an nerede, sonraki durağı, dağıtılan hediyeler ve sana ne zaman varacağı.
 - VantaView 2.2.3, 2.2.2'deki iki sorunu düzeltiyor. Telefonda soldaki şerit: bir kanal veya film yatay izlendikten sonra, uygulama kapatılana kadar tüm sayfalar solda bir şeritle sağa kayabiliyordu. Sayfalar artık her zaman ekrana uyuyor.
 - VantaView 2.2.2, 2.2.0 sürümünü geri getiriyor. Bu, 2.2.1'deki ve son test sürümlerindeki temel sorunlar nedeniyle geri yüklenen önceki bir sürüm.
-- Telefonda daha akıcı oynatma: büyük bir oynatma listesinin veya TV rehberinin yüklenmesi artık izlediğin kanalın arkasında sırasını bekliyor ve hareketli Wave ve Cross arka planları artık videonun arkasında çizilmiyor.

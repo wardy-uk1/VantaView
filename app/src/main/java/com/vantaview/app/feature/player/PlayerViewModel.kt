@@ -308,6 +308,7 @@ class PlayerViewModel @Inject constructor(
     }
 
     private fun start(channel: ChannelEntity, keepSources: Boolean = false) {
+        repo.countRadioPlay(channel)
         // A new channel: forget the last channel's picked tracks and use the Settings choices again.
         pickedTracks = false
         player.trackSelectionParameters = player.trackSelectionParameters.buildUpon().clearOverrides().build()

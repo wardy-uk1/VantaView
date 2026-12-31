@@ -70,7 +70,7 @@ fun PlaylistsContent(vm: PlaylistsViewModel = hiltViewModel(), setup: Boolean = 
             providers.forEach { p ->
                 ProviderCard(
                     p, sync[p.id], onRefresh = { vm.refresh(p.id) }, onCountries = { vm.editCountries(p.id) }, onDelete = { vm.delete(p.id) },
-                    onGuide = if (p.kind == "STALKER") null else ({ guideFor = p }),
+                    onGuide = if (p.kind == "STALKER" || p.kind == "RADIO") null else ({ guideFor = p }),
                     address = androidx.compose.runtime.remember(p.baseUrl, p.kind) { vm.address(p) },
                     onToggle = { vm.setEnabled(p, !p.enabled) },
                     onRename = { renaming = p },
@@ -85,6 +85,7 @@ fun PlaylistsContent(vm: PlaylistsViewModel = hiltViewModel(), setup: Boolean = 
             }
 
             if (!vm.hasFreeTv(providers)) FreeTvCard(onAdd = vm::addFreeTv)
+            if (!vm.hasFreeRadio(providers)) FreeRadioCard(onAdd = vm::addFreeRadio)
 
             PhoneAddCard(vm)
 
@@ -242,7 +243,7 @@ private fun ProviderCard(
             Column(Modifier.weight(1f).then(if (p.enabled) Modifier else Modifier.alpha(0.55f))) {
                 Text(p.name, color = Vanta.Text, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Text(
-                    when (p.kind) { "XTREAM" -> "Xtream Codes"; "STALKER" -> "Stalker portal · live TV, films and series"; else -> "M3U playlist" },
+                    when (p.kind) { "XTREAM" -> "Xtream Codes"; "STALKER" -> "Stalker portal · live TV, films and series"; "RADIO" -> "Free radio stations · Radio Browser"; else -> "M3U playlist" },
                     color = Vanta.TextDim, fontSize = 13.sp,
                 )
                 // Which server it is, so playlists with the same name (or one provider's spare addresses) can be told apart.
@@ -402,6 +403,26 @@ fun PhoneAddCard(url: String?, onStart: () -> Unit, onStop: () -> Unit, intro: S
                 }
             }
         }
+    }
+}
+
+/** Optional free radio stations from Radio Browser, added only when the user asks. */
+@Composable
+fun FreeRadioCard(onAdd: () -> Unit) {
+    Column(
+        Modifier.fillMaxWidth().background(Vanta.Surface, androidx.compose.foundation.shape.RoundedCornerShape(14.dp)).padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Text("Try free radio", color = Vanta.Text, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+        Text(
+            "Thousands of free internet radio stations from around the world, in Live TV › Radio. Pick your countries after adding.",
+            color = Vanta.TextDim,
+        )
+        GradientButton("Add free radio", onClick = onAdd)
+        Text(
+            "Stations from Radio Browser (radio-browser.info), a free, community-run list. Thanks to its maintainers and contributors.",
+            color = Vanta.TextDim, fontSize = 12.sp,
+        )
     }
 }
 

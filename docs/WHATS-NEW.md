@@ -1,3 +1,4 @@
+- 📻 Free radio: add thousands of free internet radio stations from around the world (Playlists, or Settings › Sources and storage), then listen in Live TV › Radio and pick your countries. There's also a new 🌍 World news group in Live TV with the international news channels from the free channels, whichever countries you've picked.
 - 🎆 New Year, 29 December to 2 January: a banner on Home and Live TV counts the sleeps to the New Year, then the hours and minutes on New Year's Eve, then wishes you a Happy New Year. There are fireworks behind the pages for the first hour of New Year's Day, and a 🎆 New Year group in Live TV.
 - 🎅 Santa in a small window: on a phone or tablet, tap ⧉ Picture-in-picture on the Santa Tracker (or just press Home) and he follows you round your other apps. On any device, including TVs, press 🎅 Santa in the live TV controls to keep a little Santa map in the corner while you watch.
 - 🎅 Santa now keeps to NORAD Tracks Santa's timetable: he takes off at about 9 a.m. UK time (4 a.m. Eastern) and reaches each place between 9 p.m. and midnight, and "Reaching you" counts down to 9 p.m.
@@ -5,4 +6,3 @@
 - 🎅 Santa Tracker: from 1 to 26 December, Live TV has a Santa Tracker at the top. Follow Santa's sleigh round the world on Christmas Eve, with where he is now, his next stop, presents delivered and when he'll reach you.
 - VantaView 2.2.3 fixes two problems in 2.2.2. The strip down the left on phones: after a channel or film had been watched sideways, every page could be pushed to the right with a strip down the left until the app was closed. Pages now always fit the screen as it is.
 - VantaView 2.2.2 brings back version 2.2.0. It's a previous build, restored because of underlying issues in 2.2.1 and the latest test builds.
-- Smoother playing on phones: loading a big playlist or TV guide now waits its turn behind the channel you're watching, and the animated Wave and Cross backgrounds are no longer drawn behind the video.

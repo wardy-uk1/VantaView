@@ -1,3 +1,4 @@
+- 📻 Gratis radio: voeg duizenden gratis internetradiozenders uit de hele wereld toe (Playlists, of Instellingen › Bronnen en opslag), luister in Live-tv › Radio en kies je landen. Er is ook een nieuwe groep 🌍 Wereldnieuws in Live-tv met de internationale nieuwszenders uit de gratis zenders, welke landen je ook hebt gekozen.
 - 🎆 Nieuwjaar, 29 december tot 2 januari: een banner op Home en in Live-tv telt de nachtjes tot het nieuwe jaar, op oudejaarsavond de uren en minuten, en wenst je daarna een gelukkig nieuwjaar. Vuurwerk achter de pagina's in het eerste uur van nieuwjaarsdag, en een groep 🎆 Nieuwjaar in Live-tv.
 - 🎅 De Kerstman in een klein venster: tik op je telefoon of tablet op ⧉ Beeld-in-beeld in de Kerstman-tracker (of druk gewoon op Home) en hij volgt je in je andere apps. Op elk apparaat, ook op tv, zet 🎅 Kerstman in de bediening van Live-tv een kaartje in de hoek terwijl je kijkt.
 - 🎅 De Kerstman houdt zich nu aan het tijdschema van NORAD Tracks Santa: vertrek rond 4 uur (Amerikaanse oostkusttijd), overal tussen 21.00 uur en middernacht, en "Bij jou" telt af tot 21.00 uur.
@@ -5,4 +6,3 @@
 - 🎅 Kerstman-tracker: van 1 tot 26 december staat bovenaan Live-tv een Kerstman-tracker. Volg op kerstavond zijn slee rond de wereld: waar hij nu is, zijn volgende stop, bezorgde cadeaus en wanneer hij bij jou is.
 - VantaView 2.2.3 lost twee problemen in 2.2.2 op. De strook links op de telefoon: nadat je een zender of film liggend had gekeken, kon elke pagina naar rechts geschoven zijn met een strook links tot je de app sloot. Pagina's passen nu altijd op het scherm.
 - VantaView 2.2.2 brengt versie 2.2.0 terug. Het is een eerdere versie, teruggezet vanwege onderliggende problemen in 2.2.1 en de nieuwste testversies.
-- Soepeler afspelen op de telefoon: het laden van een grote playlist of tv-gids wacht nu op zijn beurt achter de zender die je kijkt, en de bewegende achtergronden Wave en Cross worden niet meer achter de video getekend.

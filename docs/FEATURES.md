@@ -147,6 +147,8 @@ This file is ticked off in the same commit that finishes a feature.
 
 ## Built that wasn't on the original list
 
+- [x] Free radio (optional, Radio Browser): the 10,000 most-listened working stations, grouped by country, with the country picker; plays counted on Radio Browser as it asks
+- [x] World news group in Live TV: Free TV's own international news groups from every country, whichever countries are picked (no Pluto TV feeds)
 - [x] New Year, 29 December to 2 January: banner on Home and Live TV (sleeps to the New Year, a live countdown on New Year's Eve, then Happy New Year), fireworks behind the pages for the first hour of 1 January (same switch as the snow), and a New Year group in Live TV
 - [x] Santa picture-in-picture: phones and tablets shrink the Santa Tracker into a floating window (button, or Home); every device can show a small Santa map in a corner of the live TV player (🎅 Santa button, 1 to 26 December)
 - [x] Christmas, 1 to 26 December: snow behind the pages (switch in Settings › Appearance; off in low-memory mode), a countdown on Home (the Santa Tracker on Christmas Eve), Christmas films and series rows on Home, Movies and TV Series, and a Christmas group in Live TV (channels and radio with Christmas in their name)
@@ -234,4 +236,4 @@ This file is ticked off in the same commit that finishes a feature.
 - [ ] Tested on a 1 GB Fire TV Stick with a 50,000+ channel playlist
 - [ ] Signing key backed up
 - [ ] Privacy page published
-- [ ] Credits complete (Free TV, TMDB, TheSportsDB, Open-Meteo, libraries) *(all credited except TheSportsDB, which comes with Sports)*
+- [ ] Credits complete (Free TV, TMDB, TheSportsDB, Open-Meteo, libraries) *(all credited, Radio Browser too, except TheSportsDB, which comes with Sports)*

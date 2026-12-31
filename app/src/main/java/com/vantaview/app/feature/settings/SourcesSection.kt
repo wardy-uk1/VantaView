@@ -64,6 +64,8 @@ class SourcesStorageViewModel @Inject constructor(
     fun freeTv(list: List<ProviderEntity>) = list.firstOrNull(providers::isFreeTv)
 
     fun addFreeTv() { viewModelScope.launch { providers.addFreeTv() } }
+    fun freeRadio(list: List<ProviderEntity>) = list.firstOrNull(providers::isFreeRadio)
+    fun addFreeRadio() { viewModelScope.launch { providers.addFreeRadio() } }
     fun removeFreeTv(p: ProviderEntity) { viewModelScope.launch { providers.delete(p.id); measure() } }
     fun chooseCountries(p: ProviderEntity) { countries.editRequest.value = p.id }
     fun refreshAllNow() { playlists.value.forEach { providers.sync(it.id) } }
@@ -162,6 +164,22 @@ fun SourcesSection(vm: SourcesStorageViewModel = hiltViewModel()) {
         }
     }
 
+    Section("Free radio") {
+        val radio = vm.freeRadio(playlists)
+        Text(
+            "Free internet radio stations from around the world, from Radio Browser (radio-browser.info). They show in Live TV › Radio.",
+            color = Vanta.TextDim, fontSize = 13.sp,
+        )
+        if (radio == null) GradientButton("Add free radio", onClick = vm::addFreeRadio)
+        else {
+            Text(com.vantaview.app.ui.tr("Added · {0} stations", "%,d".format(Locale.UK, radio.channelCount)), color = Vanta.Cyan, fontSize = 14.sp)
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                FocusCard(onClick = { vm.chooseCountries(radio) }) { Text("Choose countries", color = Vanta.Text) }
+                FocusCard(onClick = { confirmRemove = radio }) { Text("Remove", color = Vanta.Text) }
+            }
+        }
+    }
+
     Section("Storage") {
         val list = usage
         if (list == null) Text("Working out space used…", color = Vanta.TextDim)
@@ -190,8 +208,14 @@ fun SourcesSection(vm: SourcesStorageViewModel = hiltViewModel()) {
         AlertDialog(
             onDismissRequest = { confirmRemove = null },
             containerColor = Vanta.Panel,
-            title = { Text("Remove free channels?", color = Vanta.Text) },
-            text = { Text("Free TV's channels, favourites and guide go from this profile. You can add them again any time.", color = Vanta.TextDim) },
+            title = { Text(if (p.kind == "RADIO") "Remove free radio?" else "Remove free channels?", color = Vanta.Text) },
+            text = {
+                Text(
+                    if (p.kind == "RADIO") "The free radio stations and their favourites go from this profile. You can add them again any time."
+                    else "Free TV's channels, favourites and guide go from this profile. You can add them again any time.",
+                    color = Vanta.TextDim,
+                )
+            },
             confirmButton = { GradientButton("Remove", onClick = { vm.removeFreeTv(p); confirmRemove = null }) },
             dismissButton = { TextButton(onClick = { confirmRemove = null }) { Text("Cancel") } },
         )
